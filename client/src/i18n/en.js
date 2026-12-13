@@ -1,0 +1,50 @@
+/** English dictionary. Keys are grouped by feature. */
+const en = {
+  app: { name: 'FinTrack', tagline: 'Take control of your money' },
+  common: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    loading: 'Loading...',
+    logout: 'Sign out',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+  },
+  auth: {
+    loginTitle: 'Welcome back',
+    loginSubtitle: 'Sign in to manage your finances',
+    registerTitle: 'Create your account',
+    registerSubtitle: 'Start tracking income, expenses and goals',
+    name: 'Full name',
+    email: 'Email',
+    password: 'Password',
+    confirmPassword: 'Confirm password',
+    login: 'Sign in',
+    register: 'Create account',
+    noAccount: "Don't have an account?",
+    haveAccount: 'Already have an account?',
+    demoHint: 'Demo: user@fintrack.com / Password123',
+    loginSuccess: 'Signed in successfully. Welcome, {name}!',
+    registerSuccess: 'Your account has been created. Welcome, {name}!',
+    logoutConfirmTitle: 'Sign out?',
+    logoutConfirmText: 'You will need to sign in again to access your data.',
+    loggedOut: 'You have been signed out.',
+    sessionExpired: 'Your session has expired. Please sign in again.',
+    strength: ['', 'Weak', 'Fair', 'Good', 'Strong'],
+    fixErrors: 'Please fix the highlighted fields.',
+  },
+  validation: {
+    emailRequired: 'Email is required',
+    emailInvalid: 'Please enter a valid email address',
+    passwordRequired: 'Password is required',
+    passwordShort: 'Password must be at least 8 characters',
+    passwordWeak: 'Password must contain a letter and a number',
+    passwordMismatch: 'Passwords do not match',
+    nameShort: 'Name must be at least 2 characters',
+  },
+  errors: {
+    forbidden: 'You do not have permission to view this page.',
+  },
+  home: { hello: 'Hello, {name}', role: 'Role', comingSoon: 'The dashboard is coming in the next step.' },
+};
+
+export default en;
