@@ -45,7 +45,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - `server/src/db/seed.js`: demo hesaplar (`admin@fintrack.com`, `moderator@…`, `user@…`, şifre `Password123`), varsayılan kategoriler, son 6 ayın örnek işlemleri
 - **Bitti:** `npm run seed` hatasız, db dosyası oluşur
 
-### 3 · Auth API — `feature/03-auth-api`
+### ✅ 3 · Auth API — `feature/03-auth-api`
 - `routes/auth.js`: `POST /register`, `POST /login`, `GET /me`
 - `middleware/auth.js`: `requireAuth` (JWT doğrula, pasif kullanıcıyı reddet), `requireRole(...roles)`
 - `utils/validators.js`: e-posta, şifre gücü (min 8, harf+rakam)

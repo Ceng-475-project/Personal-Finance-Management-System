@@ -12,6 +12,7 @@ import express from 'express';
 import cors from 'cors';
 import { initSchema, isDatabaseEmpty } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
+import authRoutes from './routes/auth.js';
 
 // Prepare the database: create tables and insert demo data on first run.
 initSchema();
@@ -31,6 +32,9 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
 });
+
+// API routes
+app.use('/api/auth', authRoutes);
 
 // Unknown API route
 app.use('/api', (req, res) => {
