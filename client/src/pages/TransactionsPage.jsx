@@ -3,7 +3,7 @@
  * add/edit dialog, category manager and delete confirmation.
  */
 import { useCallback, useEffect, useState } from 'react';
-import api from '../api/client.js';
+import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import StatCard from '../components/StatCard.jsx';
 import FilterBar from '../components/FilterBar.jsx';
@@ -13,7 +13,7 @@ import CategoryManagerModal from '../components/CategoryManagerModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { formatCurrency } from '../utils/format.js';
+import { formatCurrency } from '../utils/formatters.js';
 
 const DEFAULT_FILTERS = { search: '', type: '', categoryId: '', startDate: '', endDate: '', sort: 'date_desc' };
 

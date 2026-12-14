@@ -47,14 +47,14 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - **Bitti:** `npm run seed` hatasız, db dosyası oluşur
 
 ### ✅ 3 · Auth API — `feature/03-auth-api`
-- `routes/auth.js`: `POST /register`, `POST /login`, `GET /me`
-- `middleware/auth.js`: `requireAuth` (JWT doğrula, pasif kullanıcıyı reddet), `requireRole(...roles)`
+- `routes/authRoutes.js`: `POST /register`, `POST /login`, `GET /me`
+- `middleware/authMiddleware.js`: `requireAuth` (JWT doğrula, pasif kullanıcıyı reddet), `requireRole(...roles)`
 - `utils/validators.js`: e-posta, şifre gücü (min 8, harf+rakam)
 - Hatalar anlaşılır mesajla: "Bu e-posta zaten kayıtlı", "Hesabınız devre dışı"
 - **Bitti:** Postman/curl ile kayıt → giriş → `/me` çalışır, yanlış şifre 401
 
 ### ✅ 4 · Auth arayüzü & uyarı altyapısı — `feature/04-auth-ui`
-- `api/client.js`: fetch sarmalayıcı (token ekler, 401'de çıkış)
+- `api/apiClient.js`: fetch sarmalayıcı (token ekler, 401'de çıkış)
 - Context'ler: `AuthContext`, `ToastContext` (dil/tema context'i yok)
 - Component'ler: `Toast`, `ConfirmModal`, `FormInput` (props: label, error…), `Button`, `ProtectedRoute` (rol kontrolü)
 - Sayfalar: `LoginPage`, `RegisterPage` (anlık doğrulama, şifre gücü göstergesi, şifre göster/gizle)

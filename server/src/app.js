@@ -1,13 +1,13 @@
 /**
- * Express application setup (separated from index.js so automated tests
+ * Express application setup (separated from server.js so automated tests
  * can import `app` and bind it to an ephemeral port without side effects).
  */
 import express from 'express';
 import cors from 'cors';
-import authRoutes from './routes/auth.js';
-import dashboardRoutes from './routes/dashboard.js';
-import categoryRoutes from './routes/categories.js';
-import transactionRoutes from './routes/transactions.js';
+import authRoutes from './routes/authRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+import transactionRoutes from './routes/transactionRoutes.js';
 
 const app = express();
 

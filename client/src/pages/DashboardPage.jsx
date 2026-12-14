@@ -4,11 +4,11 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import api from '../api/client.js';
+import api from '../api/apiClient.js';
 import StatCard from '../components/StatCard.jsx';
 import Button from '../components/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { daysUntil, formatCurrency, formatDate } from '../utils/format.js';
+import { daysUntil, formatCurrency, formatDate } from '../utils/formatters.js';
 
 /** Colored badge text for a bill depending on how close its due date is. */
 function dueBadge(dueDate) {

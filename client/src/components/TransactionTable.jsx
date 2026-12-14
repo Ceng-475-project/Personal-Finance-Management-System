@@ -3,7 +3,7 @@
  * Props: transactions (null while loading), pagination, currency, onEdit(tx), onDelete(tx), onPageChange(page)
  */
 import Button from './Button.jsx';
-import { formatCurrency, formatDate } from '../utils/format.js';
+import { formatCurrency, formatDate } from '../utils/formatters.js';
 
 function TransactionTable({ transactions, pagination, currency, onEdit, onDelete, onPageChange }) {
   if (!transactions) return <p className="text-muted">Loading...</p>;
