@@ -1,10 +1,13 @@
 /**
- * Reusable progress bar with automatic warning/danger colors.
- * Props: percent (0+), threshold (warning level, default 80)
+ * Reusable progress bar.
+ * Props: percent (0+), threshold (warning level for budgets, default 80), mode ('budget' | 'goal')
  */
-function ProgressBar({ percent, threshold = 80 }) {
+function ProgressBar({ percent, threshold = 80, mode = 'budget' }) {
   const width = Math.min(100, Math.max(0, percent));
-  const color = percent >= 100 ? 'danger' : percent >= threshold ? 'warning' : 'success';
+  const color =
+    mode === 'goal'
+      ? percent >= 100 ? 'success' : 'primary'
+      : percent >= 100 ? 'danger' : percent >= threshold ? 'warning' : 'success';
 
   return (
     <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>

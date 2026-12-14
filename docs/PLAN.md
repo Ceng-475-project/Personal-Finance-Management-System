@@ -79,7 +79,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - İşlem eklerken bütçe %80/%100'ü geçerse uyarı + bildirim kaydı
 - **Bitti:** bütçe aşıldığında kullanıcı uyarılır
 
-### 8 · Finansal hedefler — `feature/08-goals`
+### ✅ 8 · Finansal hedefler — `feature/08-goals`
 - API: `/api/goals` CRUD, `POST /api/goals/:id/contributions`
 - UI: `GoalsPage`, `GoalCard` (ilerleme halkası), "ayda biriktirmen gereken: X" hesabı (vanilla JS util), %25/50/75/100 kilometre taşı bildirimi
 - **Bitti:** katkı eklenince ilerleme ve aylık hedef güncellenir
