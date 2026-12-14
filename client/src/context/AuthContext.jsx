@@ -1,26 +1,18 @@
 /**
  * AuthContext – keeps the signed-in user and exposes login / register / logout.
- * On page load it restores the session from the saved token (GET /auth/me).
+ * On page load the session is restored from the saved token (GET /auth/me).
  */
 import { createContext, useContext, useEffect, useState } from 'react';
-import api, { onUnauthorized, tokenStorage } from '../api/client.js';
-import { useToast } from './ToastContext.jsx';
-import { useLanguage } from './LanguageContext.jsx';
+import api, { tokenStorage } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // true while restoring session
-  const toast = useToast();
-  const { t, setLanguage } = useLanguage();
+  const [loading, setLoading] = useState(Boolean(tokenStorage.get())); // true while restoring the session
 
-  // Restore session once on startup.
   useEffect(() => {
-    if (!tokenStorage.get()) {
-      setLoading(false);
-      return;
-    }
+    if (!tokenStorage.get()) return;
     api
       .get('/auth/me')
       .then((data) => setUser(data.user))
@@ -28,36 +20,20 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  // If any request returns 401, log out and warn the user.
-  useEffect(() => {
-    onUnauthorized(() => {
-      tokenStorage.clear();
-      setUser(null);
-      toast.warning(t('auth.sessionExpired'));
-    });
-  }, [toast, t]);
-
-  const handleAuthSuccess = (data) => {
+  const saveSession = (data) => {
     tokenStorage.set(data.token);
     setUser(data.user);
-    setLanguage(data.user.language); // use the user's preferred language
     return data.user;
   };
 
-  const login = async (email, password) => handleAuthSuccess(await api.post('/auth/login', { email, password }));
-
-  const register = async (form) => handleAuthSuccess(await api.post('/auth/register', form));
-
+  const login = async (email, password) => saveSession(await api.post('/auth/login', { email, password }));
+  const register = async (form) => saveSession(await api.post('/auth/register', form));
   const logout = () => {
     tokenStorage.clear();
     setUser(null);
   };
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, setUser }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

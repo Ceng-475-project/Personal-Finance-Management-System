@@ -1,9 +1,6 @@
 /**
- * Transactions management page:
- *  - Summary strip of filtered income / expense / net
- *  - FilterBar (search, type, category, date range, sorting)
- *  - Paginated TransactionTable with Edit & Delete
- *  - TransactionFormModal (add / edit) + CategoryManagerModal + ConfirmModal
+ * Transactions page: filtered totals, filter bar, paginated table,
+ * add/edit dialog, category manager and delete confirmation.
  */
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client.js';
@@ -16,210 +13,125 @@ import CategoryManagerModal from '../components/CategoryManagerModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { useLanguage } from '../context/LanguageContext.jsx';
 import { formatCurrency } from '../utils/format.js';
 
-const DEFAULT_FILTERS = {
-  search: '',
-  type: '',
-  categoryId: '',
-  startDate: '',
-  endDate: '',
-  sort: 'date_desc',
-};
+const DEFAULT_FILTERS = { search: '', type: '', categoryId: '', startDate: '', endDate: '', sort: 'date_desc' };
 
 function TransactionsPage() {
   const { user } = useAuth();
   const toast = useToast();
-  const { t, language } = useLanguage();
 
   const [categories, setCategories] = useState([]);
-  const [transactions, setTransactions] = useState([]);
+  const [transactions, setTransactions] = useState(null); // null = still loading
   const [totals, setTotals] = useState({ income: 0, expense: 0, net: 0 });
-  const [pagination, setPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 1 });
+  const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
-  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const loadCategories = useCallback(async () => {
-    try {
-      const data = await api.get('/categories');
-      setCategories(data.categories);
-    } catch (err) {
-      toast.error(err.message);
-    }
+  const loadCategories = useCallback(() => {
+    api.get('/categories').then((data) => setCategories(data.categories)).catch((err) => toast.error(err.message));
   }, [toast]);
 
-  const loadTransactions = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ page: String(page), limit: '15', sort: filters.sort });
-      if (filters.type) params.set('type', filters.type);
-      if (filters.categoryId) params.set('categoryId', filters.categoryId);
-      if (filters.startDate) params.set('startDate', filters.startDate);
-      if (filters.endDate) params.set('endDate', filters.endDate);
-      if (filters.search.trim()) params.set('search', filters.search.trim());
-
-      const data = await api.get(`/transactions?${params.toString()}`);
-      setTransactions(data.transactions);
-      setTotals(data.totals);
-      setPagination(data.pagination);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setLoading(false);
-    }
+  const loadTransactions = useCallback(() => {
+    // send only the filters that have a value
+    const active = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
+    api
+      .get(`/transactions?${new URLSearchParams({ page, limit: 15, ...active })}`)
+      .then((data) => {
+        setTransactions(data.transactions);
+        setTotals(data.totals);
+        setPagination(data.pagination);
+      })
+      .catch((err) => toast.error(err.message));
   }, [page, filters, toast]);
 
-  useEffect(() => {
-    loadCategories();
-  }, [loadCategories]);
+  useEffect(loadCategories, [loadCategories]);
+  useEffect(loadTransactions, [loadTransactions]);
 
-  useEffect(() => {
-    loadTransactions();
-  }, [loadTransactions]);
-
-  const handleFilterChange = (patch) => {
-    setFilters((prev) => ({ ...prev, ...patch }));
-    setPage(1); // always reset to first page when changing filters
+  const changeFilters = (patch) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setPage(1); // go back to the first page when a filter changes
   };
 
-  const handleResetFilters = () => {
-    setFilters(DEFAULT_FILTERS);
-    setPage(1);
-  };
-
-  const openAddModal = () => {
-    setEditingTx(null);
-    setFormOpen(true);
-  };
-
-  const openEditModal = (tx) => {
+  const openForm = (tx = null) => {
     setEditingTx(tx);
     setFormOpen(true);
   };
 
-  const handleSaveTransaction = async (payload) => {
+  const handleSave = async (payload) => {
     try {
-      if (editingTx) {
-        await api.put(`/transactions/${editingTx.id}`, payload);
-        toast.success(t('transactions.updated'));
-      } else {
-        await api.post('/transactions', payload);
-        toast.success(t('transactions.created'));
-      }
+      if (editingTx) await api.put(`/transactions/${editingTx.id}`, payload);
+      else await api.post('/transactions', payload);
+      toast.success(editingTx ? 'Transaction updated.' : 'Transaction added.');
       setFormOpen(false);
-      setEditingTx(null);
-      await Promise.all([loadTransactions(), loadCategories()]);
+      loadTransactions();
     } catch (err) {
       toast.error(err.message);
     }
   };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget) return;
+  const handleDelete = async () => {
     try {
       await api.delete(`/transactions/${deleteTarget.id}`);
-      toast.success(t('transactions.deleted'));
-      setDeleteTarget(null);
-      await Promise.all([loadTransactions(), loadCategories()]);
+      toast.success('Transaction deleted.');
+      loadTransactions();
     } catch (err) {
       toast.error(err.message);
-      setDeleteTarget(null);
     }
+    setDeleteTarget(null);
   };
 
-  const money = (val) => formatCurrency(val, user?.currency, language);
+  const money = (value) => formatCurrency(value, user.currency);
 
   return (
-    <div className="transactions-page">
-      <section className="page-header">
+    <div className="stack">
+      <div className="page-header">
         <div>
-          <h2>{t('nav.transactions')}</h2>
-          <p className="text-muted">{t('transactions.subtitle')}</p>
+          <h2>Transactions</h2>
+          <p className="text-muted">Track, filter and manage all your income and expenses.</p>
         </div>
-        <div className="page-actions">
-          <Button variant="secondary" onClick={() => setCategoryModalOpen(true)}>
-            🏷️ {t('transactions.manageCategories')}
-          </Button>
-          <Button onClick={openAddModal}>
-            + {t('transactions.addNew')}
-          </Button>
+        <div>
+          <Button variant="secondary" onClick={() => setCategoriesOpen(true)}>🏷️ Categories</Button>{' '}
+          <Button onClick={() => openForm()}>+ Add Transaction</Button>
         </div>
+      </div>
+
+      <section className="stat-grid three">
+        <StatCard title="Filtered Income" value={money(totals.income)} icon="📈" variant="success" />
+        <StatCard title="Filtered Expense" value={money(totals.expense)} icon="📉" variant="danger" />
+        <StatCard title="Filtered Net" value={money(totals.net)} icon="💰" variant={totals.net >= 0 ? 'primary' : 'warning'} />
       </section>
 
-      {/* Filtered totals */}
-      <section className="totals-grid">
-        <StatCard
-          title={t('transactions.filteredIncome')}
-          value={money(totals.income)}
-          icon="📈"
-          variant="success"
-        />
-        <StatCard
-          title={t('transactions.filteredExpense')}
-          value={money(totals.expense)}
-          icon="📉"
-          variant="danger"
-        />
-        <StatCard
-          title={t('transactions.filteredNet')}
-          value={money(totals.net)}
-          icon={totals.net >= 0 ? '💰' : '⚠️'}
-          variant={totals.net >= 0 ? 'primary' : 'warning'}
-        />
-      </section>
-
-      <FilterBar
-        filters={filters}
-        categories={categories}
-        onChange={handleFilterChange}
-        onReset={handleResetFilters}
-      />
+      <FilterBar filters={filters} categories={categories} onChange={changeFilters} onReset={() => changeFilters(DEFAULT_FILTERS)} />
 
       <TransactionTable
         transactions={transactions}
         pagination={pagination}
-        loading={loading}
-        currency={user?.currency}
-        onEdit={openEditModal}
+        currency={user.currency}
+        onEdit={openForm}
         onDelete={setDeleteTarget}
         onPageChange={setPage}
       />
 
-      <TransactionFormModal
-        open={formOpen}
-        initialData={editingTx}
-        categories={categories}
-        onSave={handleSaveTransaction}
-        onClose={() => {
-          setFormOpen(false);
-          setEditingTx(null);
-        }}
-      />
-
+      <TransactionFormModal open={formOpen} initialData={editingTx} categories={categories} onSave={handleSave} onClose={() => setFormOpen(false)} />
       <CategoryManagerModal
-        open={categoryModalOpen}
+        open={categoriesOpen}
         categories={categories}
-        onRefresh={async () => {
-          await loadCategories();
-          await loadTransactions();
-        }}
-        onClose={() => setCategoryModalOpen(false)}
+        onRefresh={() => { loadCategories(); loadTransactions(); }}
+        onClose={() => setCategoriesOpen(false)}
       />
-
       <ConfirmModal
         open={Boolean(deleteTarget)}
         danger
-        title={t('transactions.deleteConfirmTitle')}
-        message={t('transactions.deleteConfirmText')}
-        confirmText={t('transactions.delete')}
-        onConfirm={confirmDelete}
+        title="Delete transaction?"
+        message="This action cannot be undone."
+        confirmText="Delete"
+        onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
     </div>

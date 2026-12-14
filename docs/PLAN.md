@@ -2,7 +2,8 @@
 
 ## Kararlar
 - **Stack:** React 18 (Vite) + saf CSS · Node/Express · SQLite (`node:sqlite`, kurulum yok) · bcryptjs + JWT
-- **Arayüz:** TR/EN geçişli (kendi yazdığımız `LanguageContext` + sözlük dosyaları)
+- **Arayüz:** yalnızca İngilizce (çeviri altyapısı yok, metinler doğrudan component içinde), koyu tema yok.
+- **Kod stili:** öğrenci projesi olduğu için sade: az dosya, kısa component'ler, tek `index.css`.
 - **Roller:** `admin`, `moderator`, `user`
 - **Grafikler:** kütüphane yok, `<canvas>` + vanilla JS (formda vanilla JS puanı var)
 - **Gereksinim:** Node ≥ 22.13
@@ -29,7 +30,7 @@ git push -u origin feature/NN-adim-adi
 | Roller (10) | 3, 12 |
 | Component/props/state (10) | 4–13 (20+ component, Context'ler, custom hook'lar) |
 | Dokümantasyon (10) | README her adımda güncellenir, 13'te son hali |
-| Kullanıcı dostu (10) | 5, 13 (tema, responsive, boş durumlar, TR/EN) |
+| Kullanıcı dostu (10) | 5, 13 (responsive, boş durumlar, anlaşılır uyarılar) |
 
 ---
 
@@ -41,7 +42,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 
 ### ✅ 2 · Veritabanı — `feature/02-database`
 - `server/src/db/database.js`: `DatabaseSync` bağlantısı, `PRAGMA foreign_keys = ON`
-- `server/src/db/schema.sql`: `users(id, name, email UNIQUE, password_hash, role, is_active, language, currency, created_at)`, `categories(id, user_id NULL=varsayılan, name, type income/expense, color, icon)`, `transactions(id, user_id, category_id, type, amount, description, date)`, `budgets(id, user_id, category_id, period monthly/yearly, amount, start_date)`, `goals(id, user_id, title, target_amount, current_amount, deadline, status)`, `goal_contributions`, `bills(id, user_id, title, amount, due_date, recurrence none/monthly/yearly, is_paid, category_id)`, `notifications(id, user_id, type, message, is_read, created_at)`, `settings(key, value)`, `activity_logs(id, user_id, action, created_at)`
+- `server/src/db/schema.sql`: `users(id, name, email UNIQUE, password_hash, role, is_active, currency, created_at)`, `categories(id, user_id NULL=varsayılan, name, type income/expense, color, icon)`, `transactions(id, user_id, category_id, type, amount, description, date)`, `budgets(id, user_id, category_id, period monthly/yearly, amount, start_date)`, `goals(id, user_id, title, target_amount, current_amount, deadline, status)`, `goal_contributions`, `bills(id, user_id, title, amount, due_date, recurrence none/monthly/yearly, is_paid, category_id)`, `notifications(id, user_id, type, message, is_read, created_at)`, `settings(key, value)`, `activity_logs(id, user_id, action, created_at)`
 - `server/src/db/seed.js`: demo hesaplar (`admin@fintrack.com`, `moderator@…`, `user@…`, şifre `Password123`), varsayılan kategoriler, son 6 ayın örnek işlemleri
 - **Bitti:** `npm run seed` hatasız, db dosyası oluşur
 
@@ -54,17 +55,17 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 
 ### ✅ 4 · Auth arayüzü & uyarı altyapısı — `feature/04-auth-ui`
 - `api/client.js`: fetch sarmalayıcı (token ekler, 401'de çıkış)
-- Context'ler: `AuthContext`, `ToastContext`, `LanguageContext` (+ `i18n/en.js`, `i18n/tr.js`)
+- Context'ler: `AuthContext`, `ToastContext` (dil/tema context'i yok)
 - Component'ler: `Toast`, `ConfirmModal`, `FormInput` (props: label, error…), `Button`, `ProtectedRoute` (rol kontrolü)
 - Sayfalar: `LoginPage`, `RegisterPage` (anlık doğrulama, şifre gücü göstergesi, şifre göster/gizle)
 - **Bitti:** kayıt/giriş/çıkış arayüzden çalışır, hatalar toast ile görünür
 
 ### ✅ 5 · Layout & Dashboard — `feature/05-layout-dashboard`
-- `Sidebar` (role göre menü), `Navbar` (dil, tema, bildirim zili, kullanıcı menüsü), `AppLayout`
-- `ThemeContext` (dark/light, localStorage)
+- `Sidebar` (role göre menü), `Navbar` (bildirim zili, kullanıcı, çıkış), `AppLayout`
+- (tema yok)
 - `GET /api/dashboard/summary`: bu ay gelir/gider/bakiye, son işlemler
 - `DashboardPage`: `StatCard` ×4, son işlemler listesi
-- **Bitti:** girişten sonra dashboard açılır, tema ve dil değişir
+- **Bitti:** girişten sonra dashboard açılır
 
 ### ✅ 6 · Gelir/Gider — `feature/06-transactions`
 - API: `/api/transactions` CRUD (+ filtre: tarih, tür, kategori, arama; sayfalama), `/api/categories` CRUD

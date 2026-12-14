@@ -1,14 +1,11 @@
 /**
  * Reusable button.
- * Props: variant ('primary' | 'secondary' | 'danger' | 'ghost'), loading, fullWidth,
- *        plus any normal <button> attribute (onClick, type, disabled ...).
+ * Props: variant ('primary' | 'secondary' | 'danger'), loading, plus any normal <button> attribute.
  */
-function Button({ variant = 'primary', loading = false, fullWidth = false, children, className = '', ...rest }) {
-  const classes = ['btn', `btn-${variant}`, fullWidth ? 'btn-block' : '', className].join(' ');
+function Button({ variant = 'primary', loading = false, className = '', children, ...rest }) {
   return (
-    <button className={classes} disabled={loading || rest.disabled} {...rest}>
-      {loading && <span className="spinner" aria-hidden="true" />}
-      {children}
+    <button className={`btn btn-${variant} ${className}`} {...rest} disabled={loading || rest.disabled}>
+      {loading ? 'Please wait...' : children}
     </button>
   );
 }
