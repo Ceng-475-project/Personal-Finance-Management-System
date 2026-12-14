@@ -69,4 +69,24 @@ Password for all accounts: **`Password123`**
 | elif@fintrack.com        | user      | second user with sample data       |
 | john@fintrack.com        | user      | **deactivated** (login is blocked) |
 
+## API Endpoints
+
+Protected endpoints need the header `Authorization: Bearer <token>`.
+
+| Method | Endpoint             | Access | Description                     |
+|--------|----------------------|--------|---------------------------------|
+| GET    | `/api/health`        | public | server health check             |
+| POST   | `/api/auth/register` | public | create account `{name, email, password}` |
+| POST   | `/api/auth/login`    | public | sign in `{email, password}` → `{token, user}` |
+| GET    | `/api/auth/me`       | user   | current signed-in user          |
+
+### Security
+
+- Passwords are hashed with **bcrypt** (never stored as plain text).
+- Sessions use signed **JWT** tokens; the user is re-checked in the DB on every request,
+  so deactivation or role changes take effect immediately.
+- All SQL queries use **parameterized statements** (protection against SQL injection).
+- Input is validated on the server (email format, password strength: min 8 chars, letter + digit).
+- Role-based access with `requireRole('admin', ...)` middleware.
+
 > This README will be extended as the project grows (features, demo accounts, screenshots).
