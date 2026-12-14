@@ -8,9 +8,9 @@
  */
 import { Router } from 'express';
 import db from '../db/database.js';
-import { requireAuth } from '../middleware/auth.js';
-import { httpError } from '../utils/validators.js';
-import { round2 } from '../utils/helpers.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { httpError } from '../utils/inputValidators.js';
+import { round2 } from '../utils/routeHelpers.js';
 
 const router = Router();
 router.use(requireAuth);

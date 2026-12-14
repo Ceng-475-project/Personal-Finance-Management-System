@@ -3,7 +3,7 @@
  * On page load the session is restored from the saved token (GET /auth/me).
  */
 import { createContext, useContext, useEffect, useState } from 'react';
-import api, { tokenStorage } from '../api/client.js';
+import api, { tokenStorage } from '../api/apiClient.js';
 
 const AuthContext = createContext(null);
 

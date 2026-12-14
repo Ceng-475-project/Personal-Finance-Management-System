@@ -20,8 +20,60 @@ income, expenses, budgets, financial goals and upcoming bills.
 .
 ├── client/   # React application (UI)
 ├── server/   # Express REST API + SQLite database
+├── docs/     # project plan
 └── package.json  # helper scripts to run both together
 ```
+
+### How a request flows
+
+`Page (React)` → `api/apiClient.js` (adds the JWT token) → `routes/*Routes.js` (Express) → `db/database.js` (SQLite) → JSON back to the page.
+
+### What each file does
+
+**Server – `server/src/`**
+
+| File | Purpose |
+|------|---------|
+| `server.js` | Starts the server: prepares the database, then listens on port 5000 |
+| `app.js` | Creates the Express app and connects all route files |
+| `db/schema.sql` | All table definitions (users, transactions, budgets ...) |
+| `db/database.js` | Opens the SQLite database and provides the `transaction()` helper |
+| `db/seed.js` | Fills the database with demo users and sample data (`npm run seed`) |
+| `middleware/authMiddleware.js` | `requireAuth` (valid token?) and `requireRole` (allowed role?) |
+| `routes/authRoutes.js` | Register, login and "who am I" endpoints |
+| `routes/dashboardRoutes.js` | Summary numbers for the dashboard page |
+| `routes/transactionRoutes.js` | Income / expense CRUD with filters, search and pagination |
+| `routes/categoryRoutes.js` | Default and custom categories (CRUD) |
+| `utils/inputValidators.js` | Server side checks for email, password and name |
+| `utils/routeHelpers.js` | Small shared helpers: settings, activity log, money rounding |
+| `tests/*.test.js` | Automated API and database tests (`npm test`); `testSetup.js` prepares a temporary database |
+
+**Client – `client/src/`**
+
+| File | Purpose |
+|------|---------|
+| `main.jsx` | Starts React and loads `index.css` |
+| `App.jsx` | Providers and the list of pages (routes) |
+| `index.css` | All styles of the application |
+| `api/apiClient.js` | Sends requests to the server and attaches the login token |
+| `context/AuthContext.jsx` | Stores the signed-in user; `login`, `register`, `logout` |
+| `context/ToastContext.jsx` | Pop-up messages: `toast.success()`, `toast.error()` ... |
+| `pages/LoginPage.jsx`, `RegisterPage.jsx` | Sign-in and sign-up forms |
+| `pages/DashboardPage.jsx` | Balance cards, recent transactions, upcoming bills |
+| `pages/TransactionsPage.jsx` | Transactions screen: connects filter bar, table and dialogs |
+| `pages/ComingSoonPage.jsx` | Placeholder for pages that are not built yet |
+| `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
+| `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
+| `components/ProtectedRoute.jsx` | Blocks pages for signed-out users or wrong roles |
+| `components/AuthLayout.jsx` | Card layout of the login / register pages |
+| `components/FilterBar.jsx` | Search, type, category, date and sort controls |
+| `components/TransactionTable.jsx` | Table with edit / delete buttons and pagination |
+| `components/TransactionFormModal.jsx` | Add / edit transaction dialog |
+| `components/CategoryManagerModal.jsx` | Dialog to manage custom categories |
+| `components/Modal.jsx`, `ConfirmModal.jsx` | Generic dialog and the "Are you sure?" dialog |
+| `components/Button.jsx`, `FormInput.jsx`, `StatCard.jsx`, `ToastContainer.jsx` | Small reusable UI pieces |
+| `utils/formatters.js` | Currency, date and initials formatting (vanilla JS) |
+| `utils/formValidation.js` | Form checks in the browser (vanilla JS) |
 
 ## Requirements
 

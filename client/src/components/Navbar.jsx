@@ -8,7 +8,7 @@ import Button from './Button.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { getInitials } from '../utils/format.js';
+import { getInitials } from '../utils/formatters.js';
 
 function Navbar({ title, unreadCount, onMenuClick }) {
   const { user, logout } = useAuth();

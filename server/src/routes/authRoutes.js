@@ -8,9 +8,9 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import db from '../db/database.js';
-import { requireAuth, signToken, toPublicUser } from '../middleware/auth.js';
-import { validateEmail, validateName, validatePassword, httpError } from '../utils/validators.js';
-import { asyncHandler, getSetting, logActivity } from '../utils/helpers.js';
+import { requireAuth, signToken, toPublicUser } from '../middleware/authMiddleware.js';
+import { validateEmail, validateName, validatePassword, httpError } from '../utils/inputValidators.js';
+import { asyncHandler, getSetting, logActivity } from '../utils/routeHelpers.js';
 
 const router = Router();
 

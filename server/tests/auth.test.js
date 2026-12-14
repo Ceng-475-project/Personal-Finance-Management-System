@@ -3,7 +3,7 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTestEnv } from './setup.js';
+import { createTestEnv } from './testSetup.js';
 
 describe('Auth API & Security', () => {
   let env;
@@ -85,7 +85,7 @@ describe('Auth API & Security', () => {
   });
 
   it('requireRole middleware allows matching roles and blocks others with 403', async () => {
-    const { requireRole } = await import('../src/middleware/auth.js');
+    const { requireRole } = await import('../src/middleware/authMiddleware.js');
     const guard = requireRole('admin', 'moderator');
 
     let allowed = false;

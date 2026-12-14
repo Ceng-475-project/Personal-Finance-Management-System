@@ -6,7 +6,7 @@ import FormInput from '../components/FormInput.jsx';
 import Button from '../components/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { validateEmail } from '../utils/validation.js';
+import { validateEmail } from '../utils/formValidation.js';
 
 function LoginPage() {
   const { user, login } = useAuth();

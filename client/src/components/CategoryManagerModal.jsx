@@ -4,7 +4,7 @@
  * Props: open, categories, onRefresh(), onClose()
  */
 import { useState } from 'react';
-import api from '../api/client.js';
+import api from '../api/apiClient.js';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
