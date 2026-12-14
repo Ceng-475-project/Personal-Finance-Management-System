@@ -86,4 +86,38 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
+router.put('/profile', requireAuth, (req, res) => {
+  const { name, currency } = req.body || {};
+  const error = validateName(name);
+  if (error) throw httpError(400, error);
+  if (!['TRY', 'USD', 'EUR', 'GBP'].includes(currency)) throw httpError(400, 'Unsupported currency');
+
+  db.prepare('UPDATE users SET name = ?, currency = ? WHERE id = ?').run(name.trim(), currency, req.user.id);
+  logActivity(req.user.id, 'PROFILE_UPDATE', `${name.trim()} (${currency})`);
+
+  const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  res.json({ user: toPublicUser(updated) });
+});
+
+router.put(
+  '/password',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword) throw httpError(400, 'Current password is required');
+    const error = validatePassword(newPassword);
+    if (error) throw httpError(400, error);
+
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    const valid = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!valid) throw httpError(400, 'Current password is incorrect');
+
+    const hash = await bcrypt.hash(newPassword, 10);
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, req.user.id);
+    logActivity(req.user.id, 'PASSWORD_CHANGE', user.email);
+
+    res.json({ message: 'Password updated successfully' });
+  })
+);
+
 export default router;
