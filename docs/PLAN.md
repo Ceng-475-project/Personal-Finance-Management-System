@@ -106,7 +106,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - UI: `AdminDashboard`, `UserManagement`, `SystemSettings`, `ActivityLog`
 - **Bitti:** her rol yalnızca yetkili olduğu sayfaları görür; yetkisiz erişimde uyarı
 
-### 13 · Profil, cilalama, README — `feature/13-polish-docs`
+### ✅ 13 · Profil, cilalama, README — `feature/13-polish-docs`
 - `ProfilePage`: bilgi güncelleme, şifre değiştirme, para birimi seçimi
 - Responsive (mobil sidebar), boş durum ekranları, yükleniyor iskeletleri, 404 sayfası
 - Tüm dosyalarda yorum satırı kontrolü, README: özellikler, demo hesaplar, ekran görüntüleri, API listesi

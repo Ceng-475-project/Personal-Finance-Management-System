@@ -106,4 +106,38 @@ describe('Auth API & Security', () => {
     });
     assert.equal(blockedStatus, 403);
   });
+
+  it('PUT /api/auth/profile and /password update user info and verify current password', async () => {
+    const reg = await env.api('POST', '/auth/register', {
+      body: { name: 'Profile User', email: 'profile@example.com', password: 'Password123' },
+    });
+    const token = reg.body.token;
+
+    const badCurr = await env.api('PUT', '/auth/profile', { token, body: { name: 'Profile User', currency: 'BTC' } });
+    assert.equal(badCurr.status, 400);
+
+    const updated = await env.api('PUT', '/auth/profile', { token, body: { name: 'Updated Name', currency: 'USD' } });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.user.name, 'Updated Name');
+    assert.equal(updated.body.user.currency, 'USD');
+
+    // Wrong current password rejected
+    const wrongPass = await env.api('PUT', '/auth/password', {
+      token,
+      body: { currentPassword: 'WrongPassword1', newPassword: 'NewPassword1' },
+    });
+    assert.equal(wrongPass.status, 400);
+
+    // Valid password change works and allows logging in with the new password
+    const changed = await env.api('PUT', '/auth/password', {
+      token,
+      body: { currentPassword: 'Password123', newPassword: 'NewPassword1' },
+    });
+    assert.equal(changed.status, 200);
+
+    const relogin = await env.api('POST', '/auth/login', {
+      body: { email: 'profile@example.com', password: 'NewPassword1' },
+    });
+    assert.equal(relogin.status, 200);
+  });
 });

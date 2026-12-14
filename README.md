@@ -74,7 +74,8 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `pages/ReportsPage.jsx` | Visual reports screen with pie, bar and line charts + CSV export |
 | `pages/NotificationsPage.jsx` | Notification center with All/Unread filter, mark read and delete |
 | `pages/AdminPage.jsx` | Role-gated Admin & Moderator panel (analytics, users, settings, logs) |
-| `pages/ComingSoonPage.jsx` | Placeholder for pages that are not built yet |
+| `pages/ProfilePage.jsx` | Update name, preferred currency and password |
+| `pages/NotFoundPage.jsx` | Clean 404 page for unknown URLs |
 | `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
 | `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
 | `components/ProtectedRoute.jsx` | Blocks pages for signed-out users or wrong roles |
@@ -152,6 +153,8 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | POST   | `/api/auth/register` | public | create account `{name, email, password}` |
 | POST   | `/api/auth/login`    | public | sign in `{email, password}` → `{token, user}` |
 | GET    | `/api/auth/me`            | user   | current signed-in user          |
+| PUT    | `/api/auth/profile`       | user   | update name & preferred currency |
+| PUT    | `/api/auth/password`      | user   | change password (verifies current password) |
 | GET    | `/api/dashboard/summary`  | user   | balance, monthly totals, recent transactions, upcoming bills |
 | GET/POST/PUT/DELETE | `/api/transactions` | user | income/expense CRUD, filters, search, sorting, pagination |
 | GET/POST/PUT/DELETE | `/api/categories`   | user | list default + custom categories, manage custom categories |
@@ -180,5 +183,15 @@ npm test
 ```
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs `npm test` and `npm run build --prefix client` on every push and pull request.
+
+## Presentation Demo Checklist (Chrome / Edge)
+
+1. **Auth & Warnings:** Try signing in with a wrong password, with the deactivated account (`john@fintrack.com`), then register a new account or sign in as `user@fintrack.com` / `Password123`.
+2. **Dashboard & Transactions:** View monthly balance cards, add/edit/delete a transaction, filter/search, and try deleting a category that is still used (blocked with explanation).
+3. **Budgets & Alerts:** Open **Budgets** to see progress bars; add an expense that pushes a budget over 80% / 100% and observe the toast warning + notification.
+4. **Goals & Bills:** Add a saving contribution on **Goals** (monthly saving plan updates + milestone alert); mark a recurring bill paid on **Bills** (auto-creates expense + next due date).
+5. **Reports (Vanilla JS Canvas):** Open **Reports** to view the pie, bar and line charts drawn on `<canvas>`, switch date ranges, and export CSV.
+6. **Notifications & Profile:** Review/mark notifications read, then update currency/name on **Profile**.
+7. **Roles (`moderator` vs `admin`):** Sign in as `moderator@fintrack.com` (sees Overview, Users, Activity Log; cannot change roles or settings), then `admin@fintrack.com` (full access including Settings and role management).
 
 > This README will be extended as the project grows (features, demo accounts, screenshots).

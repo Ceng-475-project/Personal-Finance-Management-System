@@ -2,7 +2,7 @@
  * Root component: providers + route table.
  * Every page except login/register lives inside the protected AppLayout.
  */
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -16,11 +16,9 @@ import GoalsPage from './pages/GoalsPage.jsx';
 import BillsPage from './pages/BillsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
-import ComingSoonPage from './pages/ComingSoonPage.jsx';
-
-// Pages that will be built in the next steps
-const COMING_SOON = { profile: 'Profile' };
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 function App() {
   return (
@@ -39,16 +37,13 @@ function App() {
               <Route path="/bills" element={<BillsPage />} />
               <Route path="/reports" element={<ReportsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
-              {Object.entries(COMING_SOON).map(([path, title]) => (
-                <Route key={path} path={`/${path}`} element={<ComingSoonPage title={title} />} />
-              ))}
+              <Route path="/profile" element={<ProfilePage />} />
               <Route
                 path="/admin"
                 element={<ProtectedRoute roles={['admin', 'moderator']}><AdminPage /></ProtectedRoute>}
               />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-
-            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>
       </ToastProvider>
