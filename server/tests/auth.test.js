@@ -67,17 +67,10 @@ describe('Auth API & Security', () => {
 
   it('POST /api/auth/register creates a normal user and ignores role escalation', async () => {
     const res = await env.api('POST', '/auth/register', {
-      body: {
-        name: 'Ayse Demir',
-        email: 'ayse@example.com',
-        password: 'Password123',
-        role: 'admin', // should be ignored by server
-        language: 'tr',
-      },
+      body: { name: 'Ayse Demir', email: 'ayse@example.com', password: 'Password123', role: 'admin' }, // role must be ignored
     });
     assert.equal(res.status, 201);
     assert.equal(res.body.user.role, 'user');
-    assert.equal(res.body.user.language, 'tr');
 
     const me = await env.api('GET', '/auth/me', { token: res.body.token });
     assert.equal(me.status, 200);

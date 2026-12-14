@@ -1,217 +1,97 @@
 /**
- * Modal for managing user custom categories (create, edit, delete)
- * alongside viewing the read-only system default categories.
+ * Dialog for managing categories: default ones are read-only,
+ * custom ones can be created, edited and deleted.
  * Props: open, categories, onRefresh(), onClose()
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import api from '../api/client.js';
+import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { useLanguage } from '../context/LanguageContext.jsx';
 
-const ICON_PRESETS = ['☕', '🐶', '🎮', '🏋️', '🎵', '🧾', '🎁', '💡', '🚗', '🏖️', '📱', '💼'];
+const EMPTY = { name: '', type: 'expense', color: '#6366f1', icon: '🏷️' };
 
 function CategoryManagerModal({ open, categories, onRefresh, onClose }) {
-  const { t } = useLanguage();
   const toast = useToast();
-
-  const [editing, setEditing] = useState(null);
-  const [name, setName] = useState('');
-  const [type, setType] = useState('expense');
-  const [color, setColor] = useState('#6366f1');
-  const [icon, setIcon] = useState('☕');
-  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [editingId, setEditingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !deleteTarget) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, deleteTarget, onClose]);
-
-  if (!open) return null;
-
-  const resetForm = () => {
-    setEditing(null);
-    setName('');
-    setType('expense');
-    setColor('#6366f1');
-    setIcon('☕');
-  };
-
-  const startEdit = (cat) => {
-    setEditing(cat);
-    setName(cat.name);
-    setType(cat.type);
-    setColor(cat.color);
-    setIcon(cat.icon);
+  const set = (field, value) => setForm((f) => ({ ...f, [field]: value }));
+  const reset = () => {
+    setForm(EMPTY);
+    setEditingId(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (name.trim().length < 2) {
-      return toast.warning(t('categories.nameError'));
-    }
-    setSaving(true);
+    if (form.name.trim().length < 2) return toast.warning('Category name must be at least 2 characters.');
     try {
-      const payload = { name: name.trim(), type, color, icon };
-      if (editing) {
-        await api.put(`/categories/${editing.id}`, payload);
-        toast.success(t('categories.updated'));
-      } else {
-        await api.post('/categories', payload);
-        toast.success(t('categories.created'));
-      }
-      resetForm();
-      await onRefresh();
+      if (editingId) await api.put(`/categories/${editingId}`, form);
+      else await api.post('/categories', form);
+      toast.success(editingId ? 'Category updated.' : 'Category created.');
+      reset();
+      onRefresh();
     } catch (err) {
       toast.error(err.message);
-    } finally {
-      setSaving(false);
     }
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
     try {
       await api.delete(`/categories/${deleteTarget.id}`);
-      toast.success(t('categories.deleted'));
-      if (editing?.id === deleteTarget.id) resetForm();
-      await onRefresh();
+      toast.success('Category deleted.');
+      onRefresh();
     } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setDeleteTarget(null);
+      toast.error(err.message); // e.g. "category is used by 3 transactions"
     }
+    setDeleteTarget(null);
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal-large" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <div className="card-header">
-          <h3 className="modal-title">{t('categories.title')}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">×</button>
-        </div>
-        <p className="modal-message">{t('categories.subtitle')}</p>
+    <>
+      <Modal open={open} wide title="Manage Categories" onClose={onClose}>
+        <p className="text-muted">Default categories are shared. You can add, edit or delete your own.</p>
 
-        {/* Add / Edit custom category form */}
         <form className="category-form" onSubmit={handleSubmit}>
-          <div className="category-form-row">
-            <input
-              type="text"
-              className="filter-control"
-              placeholder={t('categories.namePlaceholder')}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={40}
-            />
-            <select
-              className="filter-control"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-            >
-              <option value="expense">{t('transactions.expense')}</option>
-              <option value="income">{t('transactions.income')}</option>
-            </select>
-            <input
-              type="color"
-              className="color-picker"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              title={t('categories.color')}
-            />
-          </div>
-
-          <div className="icon-presets">
-            {ICON_PRESETS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                className={`icon-choice ${icon === emoji ? 'selected' : ''}`}
-                onClick={() => setIcon(emoji)}
-              >
-                {emoji}
-              </button>
-            ))}
-          </div>
-
-          <div className="category-form-actions">
-            {editing && (
-              <Button type="button" variant="secondary" className="btn-sm" onClick={resetForm}>
-                {t('common.cancel')}
-              </Button>
-            )}
-            <Button type="submit" className="btn-sm" loading={saving}>
-              {editing ? t('transactions.save') : t('categories.addNew')}
-            </Button>
-          </div>
+          <input placeholder="Category name" maxLength={40} value={form.name} onChange={(e) => set('name', e.target.value)} />
+          <select value={form.type} onChange={(e) => set('type', e.target.value)}>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <input className="icon-input" maxLength={2} value={form.icon} onChange={(e) => set('icon', e.target.value)} title="Emoji icon" />
+          <input type="color" value={form.color} onChange={(e) => set('color', e.target.value)} title="Color" />
+          <Button type="submit" className="btn-sm">{editingId ? 'Save' : 'Add'}</Button>
+          {editingId && <Button type="button" variant="secondary" className="btn-sm" onClick={reset}>Cancel</Button>}
         </form>
 
-        {/* Existing categories list */}
         <ul className="category-list">
-          {categories.map((cat) => (
-            <li key={cat.id} className="category-row">
-              <span
-                className="cat-pill"
-                style={{ background: `${cat.color}22`, color: cat.color }}
-              >
-                {cat.icon} {cat.name}
-              </span>
-
-              <div className="category-meta">
-                <span className={`pill-badge ${cat.type === 'income' ? 'badge-income' : 'badge-expense'}`}>
-                  {t(`transactions.${cat.type}`)}
+          {categories.map((c) => (
+            <li key={c.id}>
+              <span className="cat-pill" style={{ background: `${c.color}22`, color: c.color }}>{c.icon} {c.name}</span>
+              <small className="text-muted">{c.type} · {c.is_default ? 'default' : 'custom'}</small>
+              {!c.is_default && (
+                <span>
+                  <Button variant="secondary" className="btn-sm" onClick={() => { setEditingId(c.id); setForm({ name: c.name, type: c.type, color: c.color, icon: c.icon }); }}>Edit</Button>{' '}
+                  <Button variant="danger" className="btn-sm" onClick={() => setDeleteTarget(c)}>Delete</Button>
                 </span>
-                <span className="pill-badge badge-neutral">
-                  {cat.is_default ? t('categories.defaultTag') : t('categories.customTag')}
-                </span>
-                {cat.transaction_count > 0 && (
-                  <small className="text-muted">
-                    {t('categories.usedBy', { count: cat.transaction_count })}
-                  </small>
-                )}
-              </div>
-
-              <div className="row-actions">
-                {!cat.is_default && (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => startEdit(cat)}
-                    >
-                      {t('transactions.edit')}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      title={cat.transaction_count > 0 ? t('categories.inUseTooltip') : undefined}
-                      onClick={() => setDeleteTarget(cat)}
-                    >
-                      {t('transactions.delete')}
-                    </button>
-                  </>
-                )}
-              </div>
+              )}
             </li>
           ))}
         </ul>
+      </Modal>
 
-        <ConfirmModal
-          open={Boolean(deleteTarget)}
-          danger
-          title={t('categories.deleteConfirmTitle')}
-          message={t('categories.deleteConfirmText', { name: deleteTarget?.name })}
-          confirmText={t('transactions.delete')}
-          onConfirm={confirmDelete}
-          onCancel={() => setDeleteTarget(null)}
-        />
-      </div>
-    </div>
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        danger
+        title="Delete category?"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"?`}
+        confirmText="Delete"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+    </>
   );
 }
 

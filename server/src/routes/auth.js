@@ -17,7 +17,7 @@ const router = Router();
 router.post(
   '/register',
   asyncHandler(async (req, res) => {
-    const { name, email, password, language } = req.body || {};
+    const { name, email, password } = req.body || {};
 
     // Admin can close registrations from the system settings.
     if (getSetting('registration_open', 'true') !== 'true') {
@@ -34,14 +34,11 @@ router.post(
     // Never store plain passwords – only a salted bcrypt hash.
     const passwordHash = await bcrypt.hash(password, 10);
     const currency = getSetting('default_currency', 'TRY');
-    const lang = language === 'tr' ? 'tr' : 'en';
 
+    // New accounts always get the "user" role; admins are created by seed/admin panel only.
     const result = db
-      .prepare(
-        `INSERT INTO users (name, email, password_hash, role, language, currency)
-         VALUES (?, ?, ?, 'user', ?, ?)`
-      )
-      .run(name.trim(), normalizedEmail, passwordHash, lang, currency);
+      .prepare("INSERT INTO users (name, email, password_hash, role, currency) VALUES (?, ?, ?, 'user', ?)")
+      .run(name.trim(), normalizedEmail, passwordHash, currency);
 
     const userId = Number(result.lastInsertRowid);
     db.prepare("INSERT INTO notifications (user_id, type, message) VALUES (?, 'system', ?)").run(

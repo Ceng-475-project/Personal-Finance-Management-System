@@ -1,9 +1,6 @@
 /**
- * Main dashboard shown after login.
- * Fetches GET /api/dashboard/summary and renders:
- *  - 4 StatCards (Total Balance, Monthly Income, Monthly Expense, Monthly Net)
- *  - Recent Transactions list
- *  - Upcoming / Overdue Bills list
+ * Dashboard: summary cards, recent transactions and upcoming bills
+ * (data comes from GET /api/dashboard/summary).
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
@@ -11,183 +8,112 @@ import api from '../api/client.js';
 import StatCard from '../components/StatCard.jsx';
 import Button from '../components/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useLanguage } from '../context/LanguageContext.jsx';
 import { daysUntil, formatCurrency, formatDate } from '../utils/format.js';
+
+/** Colored badge text for a bill depending on how close its due date is. */
+function dueBadge(dueDate) {
+  const days = daysUntil(dueDate);
+  if (days < 0) return { className: 'pill-danger', text: `Overdue (${-days}d)` };
+  if (days === 0) return { className: 'pill-warning', text: 'Due today' };
+  if (days <= 3) return { className: 'pill-warning', text: `In ${days}d` };
+  return { className: 'pill-neutral', text: formatDate(dueDate) };
+}
 
 function DashboardPage() {
   const { user } = useAuth();
-  const { t, language } = useLanguage();
-  const outlet = useOutletContext();
-  const setUnreadCount = outlet?.setUnreadCount;
-
+  const { setUnreadCount } = useOutletContext();
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
 
-  const loadSummary = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await api.get('/dashboard/summary');
-      setData(result);
-      if (setUnreadCount) setUnreadCount(result.unreadNotifications || 0);
-    } catch (err) {
-      setError(err.message || t('dashboard.loadError'));
-    } finally {
-      setLoading(false);
-    }
-  }, [setUnreadCount, t]);
+  const load = useCallback(() => {
+    setError('');
+    api
+      .get('/dashboard/summary')
+      .then((res) => {
+        setData(res);
+        setUnreadCount(res.unreadNotifications);
+      })
+      .catch((err) => setError(err.message));
+  }, [setUnreadCount]);
 
-  useEffect(() => {
-    loadSummary();
-  }, [loadSummary]);
-
-  const money = (val) => formatCurrency(val, user?.currency, language);
-
-  if (loading) {
-    return (
-      <div className="dashboard">
-        <div className="stat-grid">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="stat-card skeleton-card" aria-hidden="true" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  useEffect(load, [load]);
 
   if (error) {
     return (
       <div className="card empty-state">
         <p className="text-danger">{error}</p>
-        <Button onClick={loadSummary}>{t('common.retry')}</Button>
+        <Button onClick={load}>Try again</Button>
       </div>
     );
   }
+  if (!data) return <p className="text-muted">Loading...</p>;
 
   const { summary, recentTransactions, upcomingBills, month } = data;
-  const netPositive = summary.monthlyNet >= 0;
+  const money = (value) => formatCurrency(value, user.currency);
+  const saved = summary.monthlyNet >= 0;
 
   return (
-    <div className="dashboard">
-      <section className="dashboard-header">
-        <div>
-          <h2>{t('dashboard.welcome', { name: user.name })}</h2>
-          <p className="text-muted">{t('dashboard.subtitle', { month })}</p>
-        </div>
-      </section>
+    <div className="stack">
+      <div>
+        <h2>Welcome back, {user.name}</h2>
+        <p className="text-muted">Your financial overview for {month}.</p>
+      </div>
 
-      {/* 4 KPI Summary Cards */}
       <section className="stat-grid">
+        <StatCard title="Total Balance" value={money(summary.totalBalance)} subtitle="All-time net balance" icon="💰" />
+        <StatCard title="Monthly Income" value={money(summary.monthlyIncome)} subtitle="This month" icon="📈" variant="success" />
+        <StatCard title="Monthly Expense" value={money(summary.monthlyExpense)} subtitle="This month" icon="📉" variant="danger" />
         <StatCard
-          title={t('dashboard.totalBalance')}
-          value={money(summary.totalBalance)}
-          subtitle={t('dashboard.totalBalanceHint')}
-          icon="💰"
-          variant="primary"
-        />
-        <StatCard
-          title={t('dashboard.monthlyIncome')}
-          value={money(summary.monthlyIncome)}
-          subtitle={t('dashboard.thisMonth')}
-          icon="📈"
-          variant="success"
-        />
-        <StatCard
-          title={t('dashboard.monthlyExpense')}
-          value={money(summary.monthlyExpense)}
-          subtitle={t('dashboard.thisMonth')}
-          icon="📉"
-          variant="danger"
-        />
-        <StatCard
-          title={t('dashboard.monthlyNet')}
+          title="Monthly Net"
           value={money(summary.monthlyNet)}
-          subtitle={netPositive ? t('dashboard.monthlyNetPositive') : t('dashboard.monthlyNetNegative')}
-          icon={netPositive ? '🏦' : '⚠️'}
-          variant={netPositive ? 'info' : 'warning'}
+          subtitle={saved ? 'Saved this month' : 'Overspent this month'}
+          icon={saved ? '🏦' : '⚠️'}
+          variant={saved ? 'primary' : 'warning'}
         />
       </section>
 
-      {/* Recent Transactions & Upcoming Bills */}
-      <section className="dashboard-panels">
+      <section className="two-columns">
         <div className="card">
           <div className="card-header">
-            <h3>{t('dashboard.recentTransactions')}</h3>
-            <Link to="/transactions" className="card-link">{t('common.viewAll')} →</Link>
+            <h3>Recent Transactions</h3>
+            <Link to="/transactions" className="card-link">View all →</Link>
           </div>
-
-          {recentTransactions.length === 0 ? (
-            <p className="empty-text">{t('dashboard.noTransactions')}</p>
-          ) : (
-            <ul className="item-list">
-              {recentTransactions.map((tx) => (
-                <li key={tx.id} className="item-row">
-                  <span
-                    className="cat-badge"
-                    style={{ background: `${tx.category_color}22`, color: tx.category_color }}
-                    aria-hidden="true"
-                  >
-                    {tx.category_icon}
-                  </span>
-                  <div className="item-info">
-                    <span className="item-title">{tx.description || tx.category_name}</span>
-                    <small className="item-meta">
-                      {tx.category_name} · {formatDate(tx.date, language)}
-                    </small>
-                  </div>
-                  <span className={`item-amount amount-${tx.type}`}>
-                    {tx.type === 'income' ? '+' : '-'}
-                    {money(tx.amount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          {recentTransactions.length === 0 && <p className="empty-text">No transactions yet. Add your first income or expense.</p>}
+          <ul className="item-list">
+            {recentTransactions.map((tx) => (
+              <li key={tx.id}>
+                <span className="cat-badge" style={{ background: `${tx.category_color}22` }}>{tx.category_icon}</span>
+                <div className="item-info">
+                  <strong>{tx.description || tx.category_name}</strong>
+                  <small className="text-muted">{tx.category_name} · {formatDate(tx.date)}</small>
+                </div>
+                <strong className={`amount-${tx.type}`}>{tx.type === 'income' ? '+' : '-'}{money(tx.amount)}</strong>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="card">
           <div className="card-header">
-            <h3>{t('dashboard.upcomingBills')}</h3>
-            <Link to="/bills" className="card-link">{t('common.viewAll')} →</Link>
+            <h3>Upcoming Bills</h3>
+            <Link to="/bills" className="card-link">View all →</Link>
           </div>
-
-          {upcomingBills.length === 0 ? (
-            <p className="empty-text">{t('dashboard.noBills')}</p>
-          ) : (
-            <ul className="item-list">
-              {upcomingBills.map((bill) => {
-                const diff = daysUntil(bill.due_date);
-                let badgeClass = 'badge-neutral';
-                let badgeText = formatDate(bill.due_date, language);
-                if (diff < 0) {
-                  badgeClass = 'badge-danger';
-                  badgeText = t('dashboard.overdue', { days: Math.abs(diff) });
-                } else if (diff === 0) {
-                  badgeClass = 'badge-warning';
-                  badgeText = t('dashboard.dueToday');
-                } else if (diff <= 3) {
-                  badgeClass = 'badge-warning';
-                  badgeText = t('dashboard.dueSoon', { days: diff });
-                }
-
-                return (
-                  <li key={bill.id} className="item-row">
-                    <span className="cat-badge" aria-hidden="true">
-                      {bill.category_icon || '🧾'}
-                    </span>
-                    <div className="item-info">
-                      <span className="item-title">{bill.title}</span>
-                      <small className="item-meta">
-                        <span className={`pill-badge ${badgeClass}`}>{badgeText}</span>
-                      </small>
-                    </div>
-                    <span className="item-amount">{money(bill.amount)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          {upcomingBills.length === 0 && <p className="empty-text">No unpaid bills. You are all caught up!</p>}
+          <ul className="item-list">
+            {upcomingBills.map((bill) => {
+              const badge = dueBadge(bill.due_date);
+              return (
+                <li key={bill.id}>
+                  <span className="cat-badge">{bill.category_icon || '🧾'}</span>
+                  <div className="item-info">
+                    <strong>{bill.title}</strong>
+                    <span className={`pill ${badge.className}`}>{badge.text}</span>
+                  </div>
+                  <strong>{money(bill.amount)}</strong>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
     </div>

@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS users (
   role          TEXT    NOT NULL DEFAULT 'user'
                 CHECK (role IN ('admin', 'moderator', 'user')),
   is_active     INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-  language      TEXT    NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'tr')),
   currency      TEXT    NOT NULL DEFAULT 'TRY',
   last_login_at TEXT,
   created_at    TEXT    NOT NULL DEFAULT (datetime('now'))

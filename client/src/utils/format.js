@@ -1,61 +1,31 @@
-/**
- * Vanilla JavaScript formatting helpers for currency, dates and user initials.
- */
+/** Small formatting helpers (vanilla JavaScript). */
 
-const LOCALE_MAP = { en: 'en-US', tr: 'tr-TR' };
-
-/**
- * Formats a numeric amount according to the user's currency and active language.
- * Example: formatCurrency(1250.5, 'TRY', 'tr') -> "₺1.250,50"
- */
-export function formatCurrency(amount, currency = 'TRY', language = 'en') {
-  const locale = LOCALE_MAP[language] || 'en-US';
+/** 1250.5 -> "₺1,250.50" */
+export function formatCurrency(amount, currency = 'TRY') {
   try {
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: currency || 'TRY',
-      maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(
+      Number(amount) || 0
+    );
   } catch {
-    return `${Number(amount || 0).toFixed(2)} ${currency || ''}`.trim();
+    return `${Number(amount || 0).toFixed(2)} ${currency}`;
   }
 }
 
-/**
- * Formats an ISO date string ('YYYY-MM-DD') into a readable short date.
- */
-export function formatDate(isoDate, language = 'en') {
-  if (!isoDate) return '';
-  const locale = LOCALE_MAP[language] || 'en-US';
-  // Parse as local date to avoid timezone off-by-one shifts.
-  const [y, m, d] = isoDate.split('-').map(Number);
-  if (!y || !m || !d) return isoDate;
-  return new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(y, m - 1, d));
+/** '2026-12-14' -> 'Dec 14, 2026' (parsed as a local date to avoid timezone shifts). */
+export function formatDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-/**
- * Returns how many calendar days remain until the given 'YYYY-MM-DD' date.
- * Negative values mean the date is in the past (overdue).
- */
-export function daysUntil(isoDate) {
-  if (!isoDate) return null;
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const target = new Date(y, m - 1, d);
+/** Days until the given 'YYYY-MM-DD' date (negative = overdue). */
+export function daysUntil(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  return Math.round((new Date(y, m - 1, d) - today) / 86400000);
 }
 
-/** Extracts up to 2 uppercase initials from a full name (e.g. "Demo User" -> "DU"). */
-export function getInitials(name = '') {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || '?';
-}
+/** "Demo User" -> "DU" */
+export const getInitials = (name = '') =>
+  name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '?';
