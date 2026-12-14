@@ -128,6 +128,7 @@ input[type='color'] { padding: 2px; height: 40px; }
 .pill { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
 .pill-danger { background: #fee2e2; color: var(--danger); }
 .pill-warning { background: #fef3c7; color: #b45309; }
+.pill-success { background: #dcfce7; color: var(--success); }
 .pill-neutral { background: var(--surface-alt); color: var(--muted); }
 
 /* ---------- Transactions ---------- */
@@ -167,9 +168,11 @@ input[type='color'] { padding: 2px; height: 40px; }
 .budget-actions { display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: auto; }
 .progress-track { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+.fill-primary { background: var(--primary); }
 .fill-success { background: var(--success); }
 .fill-warning { background: var(--warning); }
 .fill-danger { background: var(--danger); }
+.goal-completed { border-color: var(--success); }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 1000px) {
