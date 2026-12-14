@@ -90,4 +90,14 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 - Input is validated on the server (email format, password strength: min 8 chars, letter + digit).
 - Role-based access with `requireRole('admin', ...)` middleware.
 
+## Testing & CI
+
+Automated API and database tests use Node's built-in `node:test` runner against an isolated temporary SQLite database (your local `finance.db` is never touched):
+
+```bash
+npm test
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically runs `npm test` and `npm run build --prefix client` on every push and pull request.
+
 > This README will be extended as the project grows (features, demo accounts, screenshots).

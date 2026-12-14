@@ -14,11 +14,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../data');
-export const DB_PATH = path.join(DATA_DIR, 'finance.db');
+export const DB_PATH = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(DATA_DIR, 'finance.db');
 const SCHEMA_PATH = path.join(import.meta.dirname, 'schema.sql');
 
-// Make sure the data folder exists before SQLite tries to create the file.
-fs.mkdirSync(DATA_DIR, { recursive: true });
+// Make sure the database folder exists before SQLite tries to create the file.
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 const db = new DatabaseSync(DB_PATH);
 
