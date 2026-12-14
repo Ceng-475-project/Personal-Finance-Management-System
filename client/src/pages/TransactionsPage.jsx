@@ -65,9 +65,12 @@ function TransactionsPage() {
 
   const handleSave = async (payload) => {
     try {
-      if (editingTx) await api.put(`/transactions/${editingTx.id}`, payload);
-      else await api.post('/transactions', payload);
+      const res = editingTx
+        ? await api.put(`/transactions/${editingTx.id}`, payload)
+        : await api.post('/transactions', payload);
       toast.success(editingTx ? 'Transaction updated.' : 'Transaction added.');
+      // show budget warnings (80% / 100%) returned by the server
+      res.alerts?.forEach((msg) => toast.warning(msg));
       setFormOpen(false);
       loadTransactions();
     } catch (err) {

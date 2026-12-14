@@ -73,7 +73,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - Uyarılar: silme onayı, negatif/boş tutar engeli, kullanılan kategori silinemez mesajı
 - **Bitti:** 4 CRUD işlemi arayüzden çalışır, toplamlar güncellenir
 
-### 7 · Bütçeler — `feature/07-budgets`
+### ✅ 7 · Bütçeler — `feature/07-budgets`
 - API: `/api/budgets` CRUD, harcanan tutar hesaplı döner
 - UI: `BudgetsPage`, `BudgetCard` + `ProgressBar` (yeşil <80%, sarı 80–100%, kırmızı >100%)
 - İşlem eklerken bütçe %80/%100'ü geçerse uyarı + bildirim kaydı

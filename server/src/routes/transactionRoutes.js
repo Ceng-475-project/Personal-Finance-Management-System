@@ -11,6 +11,7 @@ import db from '../db/database.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { httpError } from '../utils/inputValidators.js';
 import { round2 } from '../utils/routeHelpers.js';
+import { checkBudgetAlerts } from '../utils/budgetUtils.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -92,17 +93,23 @@ router.post('/', (req, res) => {
   const result = db
     .prepare('INSERT INTO transactions (user_id, category_id, type, amount, description, date) VALUES (?, ?, ?, ?, ?, ?)')
     .run(req.user.id, t.category_id, t.type, t.amount, t.description, t.date);
-  res.status(201).json({ transaction: findOne(Number(result.lastInsertRowid), req.user.id) });
+  // an expense can push a budget over its warning limit
+  const alerts = t.type === 'expense' ? checkBudgetAlerts(req.user.id, t.category_id, t.date, t.amount) : [];
+  res.status(201).json({ transaction: findOne(Number(result.lastInsertRowid), req.user.id), alerts });
 });
 
 router.put('/:id', (req, res) => {
   const id = Number(req.params.id);
-  if (!findOne(id, req.user.id)) throw httpError(404, 'Transaction not found');
+  const before = findOne(id, req.user.id);
+  if (!before) throw httpError(404, 'Transaction not found');
 
   const t = readTransaction(req.body, req.user.id);
   db.prepare('UPDATE transactions SET category_id = ?, type = ?, amount = ?, description = ?, date = ? WHERE id = ? AND user_id = ?')
     .run(t.category_id, t.type, t.amount, t.description, t.date, id, req.user.id);
-  res.json({ transaction: findOne(id, req.user.id) });
+  // only the extra spending counts for the budget warning
+  const added = before.type === 'expense' && before.category_id === t.category_id ? t.amount - before.amount : t.amount;
+  const alerts = t.type === 'expense' && added > 0 ? checkBudgetAlerts(req.user.id, t.category_id, t.date, added) : [];
+  res.json({ transaction: findOne(id, req.user.id), alerts });
 });
 
 router.delete('/:id', (req, res) => {
