@@ -10,6 +10,15 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { initSchema, isDatabaseEmpty } from './db/database.js';
+import { seedDatabase } from './db/seed.js';
+
+// Prepare the database: create tables and insert demo data on first run.
+initSchema();
+if (isDatabaseEmpty()) {
+  console.log('Empty database detected - inserting demo data...');
+  seedDatabase();
+}
 
 const app = express();
 const PORT = process.env.PORT || 5000;

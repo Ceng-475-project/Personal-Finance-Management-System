@@ -43,4 +43,30 @@ npm run dev
 
 Then open http://localhost:5173 in your browser.
 
+## Database
+
+- The SQLite file is created automatically at `server/data/finance.db`.
+- On the first server start, if the database is empty, demo data is inserted.
+- To reset the database to the original demo data at any time:
+
+```bash
+npm run seed
+```
+
+Schema: [`server/src/db/schema.sql`](server/src/db/schema.sql) –
+`users`, `categories`, `transactions`, `budgets`, `goals`, `goal_contributions`,
+`bills`, `notifications`, `settings`, `activity_logs`.
+
+### Demo Accounts
+
+Password for all accounts: **`Password123`**
+
+| Email                    | Role      | Notes                              |
+|--------------------------|-----------|------------------------------------|
+| admin@fintrack.com       | admin     | full access                        |
+| moderator@fintrack.com   | moderator | can view / deactivate users        |
+| user@fintrack.com        | user      | 6 months of sample data            |
+| elif@fintrack.com        | user      | second user with sample data       |
+| john@fintrack.com        | user      | **deactivated** (login is blocked) |
+
 > This README will be extended as the project grows (features, demo accounts, screenshots).

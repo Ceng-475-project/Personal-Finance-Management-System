@@ -8,8 +8,9 @@
 - **Gereksinim:** Node ≥ 22.13
 
 ## Git akışı (her adım için)
+Şimdilik main'e merge yok: her yeni branch **bir önceki adımın branch'inden** açılır (zincirleme).
 ```bash
-git switch main && git pull               # güncel main
+git switch feature/(NN-1)-...             # bir önceki adımın branch'i
 git switch -c feature/NN-adim-adi         # yeni branch
 # ... geliştirme ...
 git add . && git commit -m "..."
@@ -38,7 +39,7 @@ git push -u origin feature/NN-adim-adi
 Kök `package.json` (concurrently), `server/` Express + `/api/health`, `client/` Vite React + proxy, `.gitignore`, README.
 Commit: `chore: project scaffold (React + Vite client, Express server)`
 
-### 2 · Veritabanı — `feature/02-database`
+### ✅ 2 · Veritabanı — `feature/02-database`
 - `server/src/db/database.js`: `DatabaseSync` bağlantısı, `PRAGMA foreign_keys = ON`
 - `server/src/db/schema.sql`: `users(id, name, email UNIQUE, password_hash, role, is_active, language, currency, created_at)`, `categories(id, user_id NULL=varsayılan, name, type income/expense, color, icon)`, `transactions(id, user_id, category_id, type, amount, description, date)`, `budgets(id, user_id, category_id, period monthly/yearly, amount, start_date)`, `goals(id, user_id, title, target_amount, current_amount, deadline, status)`, `goal_contributions`, `bills(id, user_id, title, amount, due_date, recurrence none/monthly/yearly, is_paid, category_id)`, `notifications(id, user_id, type, message, is_read, created_at)`, `settings(key, value)`, `activity_logs(id, user_id, action, created_at)`
 - `server/src/db/seed.js`: demo hesaplar (`admin@fintrack.com`, `moderator@…`, `user@…`, şifre `Password123`), varsayılan kategoriler, son 6 ayın örnek işlemleri
