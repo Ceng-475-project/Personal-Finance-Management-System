@@ -16,6 +16,7 @@ import GoalsPage from './pages/GoalsPage.jsx';
 import BillsPage from './pages/BillsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 
 // Pages that will be built in the next steps
@@ -43,7 +44,7 @@ function App() {
               ))}
               <Route
                 path="/admin"
-                element={<ProtectedRoute roles={['admin', 'moderator']}><ComingSoonPage title="Admin Panel" /></ProtectedRoute>}
+                element={<ProtectedRoute roles={['admin', 'moderator']}><AdminPage /></ProtectedRoute>}
               />
             </Route>
 

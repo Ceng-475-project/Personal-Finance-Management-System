@@ -13,6 +13,7 @@ import goalRoutes from './routes/goalRoutes.js';
 import billRoutes from './routes/billRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/bills', billRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Unknown API route
 app.use('/api', (req, res) => {
