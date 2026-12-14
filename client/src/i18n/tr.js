@@ -1,0 +1,50 @@
+/** Turkish dictionary – must have the same keys as en.js. */
+const tr = {
+  app: { name: 'FinTrack', tagline: 'Paranızın kontrolü sizde' },
+  common: {
+    cancel: 'Vazgeç',
+    confirm: 'Onayla',
+    loading: 'Yükleniyor...',
+    logout: 'Çıkış yap',
+    showPassword: 'Şifreyi göster',
+    hidePassword: 'Şifreyi gizle',
+  },
+  auth: {
+    loginTitle: 'Tekrar hoş geldiniz',
+    loginSubtitle: 'Finanslarınızı yönetmek için giriş yapın',
+    registerTitle: 'Hesabınızı oluşturun',
+    registerSubtitle: 'Gelir, gider ve hedeflerinizi takip etmeye başlayın',
+    name: 'Ad soyad',
+    email: 'E-posta',
+    password: 'Şifre',
+    confirmPassword: 'Şifre tekrar',
+    login: 'Giriş yap',
+    register: 'Hesap oluştur',
+    noAccount: 'Hesabınız yok mu?',
+    haveAccount: 'Zaten hesabınız var mı?',
+    demoHint: 'Demo: user@fintrack.com / Password123',
+    loginSuccess: 'Giriş başarılı. Hoş geldiniz, {name}!',
+    registerSuccess: 'Hesabınız oluşturuldu. Hoş geldiniz, {name}!',
+    logoutConfirmTitle: 'Çıkış yapılsın mı?',
+    logoutConfirmText: 'Verilerinize erişmek için tekrar giriş yapmanız gerekecek.',
+    loggedOut: 'Çıkış yaptınız.',
+    sessionExpired: 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.',
+    strength: ['', 'Zayıf', 'Orta', 'İyi', 'Güçlü'],
+    fixErrors: 'Lütfen işaretli alanları düzeltin.',
+  },
+  validation: {
+    emailRequired: 'E-posta zorunludur',
+    emailInvalid: 'Geçerli bir e-posta adresi girin',
+    passwordRequired: 'Şifre zorunludur',
+    passwordShort: 'Şifre en az 8 karakter olmalıdır',
+    passwordWeak: 'Şifre en az bir harf ve bir rakam içermelidir',
+    passwordMismatch: 'Şifreler eşleşmiyor',
+    nameShort: 'Ad en az 2 karakter olmalıdır',
+  },
+  errors: {
+    forbidden: 'Bu sayfayı görüntüleme yetkiniz yok.',
+  },
+  home: { hello: 'Merhaba, {name}', role: 'Rol', comingSoon: 'Kontrol paneli bir sonraki adımda geliyor.' },
+};
+
+export default tr;

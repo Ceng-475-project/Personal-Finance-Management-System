@@ -52,7 +52,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - Hatalar anlaşılır mesajla: "Bu e-posta zaten kayıtlı", "Hesabınız devre dışı"
 - **Bitti:** Postman/curl ile kayıt → giriş → `/me` çalışır, yanlış şifre 401
 
-### 4 · Auth arayüzü & uyarı altyapısı — `feature/04-auth-ui`
+### ✅ 4 · Auth arayüzü & uyarı altyapısı — `feature/04-auth-ui`
 - `api/client.js`: fetch sarmalayıcı (token ekler, 401'de çıkış)
 - Context'ler: `AuthContext`, `ToastContext`, `LanguageContext` (+ `i18n/en.js`, `i18n/tr.js`)
 - Component'ler: `Toast`, `ConfirmModal`, `FormInput` (props: label, error…), `Button`, `ProtectedRoute` (rol kontrolü)

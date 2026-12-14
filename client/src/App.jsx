@@ -1,26 +1,32 @@
 /**
- * Root component.
- * For now it only checks that the API is reachable; routing, auth and
- * pages will be added in the next steps.
+ * Root component: global providers + route table.
+ * Provider order matters: Auth uses Toast and Language.
  */
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import HomePage from './pages/HomePage.jsx';
 
 function App() {
-  // 'loading' | 'ok' | 'error'
-  const [apiStatus, setApiStatus] = useState('loading');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => (res.ok ? setApiStatus('ok') : setApiStatus('error')))
-      .catch(() => setApiStatus('error'));
-  }, []);
-
   return (
-    <main className="placeholder">
-      <h1>FinTrack</h1>
-      <p>Personal Finance Management System</p>
-      <p className={`status status-${apiStatus}`}>API: {apiStatus}</p>
-    </main>
+    <BrowserRouter>
+      <LanguageProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </LanguageProvider>
+    </BrowserRouter>
   );
 }
 
