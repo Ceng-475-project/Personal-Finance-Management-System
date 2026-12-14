@@ -6,6 +6,8 @@ import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
+import categoryRoutes from './routes/categories.js';
+import transactionRoutes from './routes/transactions.js';
 
 const app = express();
 
@@ -21,6 +23,8 @@ app.get('/api/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 // Unknown API route
 app.use('/api', (req, res) => {
