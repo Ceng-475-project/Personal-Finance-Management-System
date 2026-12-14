@@ -11,6 +11,7 @@ import db from '../db/database.js';
 import { requireAuth, signToken, toPublicUser } from '../middleware/authMiddleware.js';
 import { validateEmail, validateName, validatePassword, httpError } from '../utils/inputValidators.js';
 import { asyncHandler, getSetting, logActivity } from '../utils/routeHelpers.js';
+import { syncDueBillNotifications } from './notificationRoutes.js';
 
 const router = Router();
 
@@ -74,6 +75,7 @@ router.post(
     }
 
     db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id);
+    syncDueBillNotifications(user.id);
     logActivity(user.id, 'USER_LOGIN', user.email);
 
     res.json({ token: signToken(user), user: toPublicUser(user) });

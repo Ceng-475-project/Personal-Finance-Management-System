@@ -14,6 +14,7 @@ import { requireAuth } from '../middleware/authMiddleware.js';
 import { httpError } from '../utils/inputValidators.js';
 import { getSetting, round2 } from '../utils/routeHelpers.js';
 import { checkBudgetAlerts } from '../utils/budgetUtils.js';
+import { syncDueBillNotifications } from './notificationRoutes.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -79,6 +80,7 @@ router.post('/', (req, res) => {
     .prepare('INSERT INTO bills (user_id, category_id, title, amount, due_date, recurrence) VALUES (?, ?, ?, ?, ?, ?)')
     .run(req.user.id, b.category_id, b.title, b.amount, b.due_date, b.recurrence);
 
+  syncDueBillNotifications(req.user.id);
   const created = findOne(Number(result.lastInsertRowid), req.user.id);
   res.status(201).json({ bill: { ...created, is_paid: Boolean(created.is_paid) } });
 });
