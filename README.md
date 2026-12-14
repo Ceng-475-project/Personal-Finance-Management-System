@@ -78,7 +78,8 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | GET    | `/api/health`        | public | server health check             |
 | POST   | `/api/auth/register` | public | create account `{name, email, password}` |
 | POST   | `/api/auth/login`    | public | sign in `{email, password}` → `{token, user}` |
-| GET    | `/api/auth/me`       | user   | current signed-in user          |
+| GET    | `/api/auth/me`            | user   | current signed-in user          |
+| GET    | `/api/dashboard/summary`  | user   | balance, monthly totals, recent transactions, upcoming bills |
 
 ### Security
 

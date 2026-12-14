@@ -15,10 +15,10 @@ function AuthLayout({ title, subtitle, children }) {
         <div className="brand-logo">📈 {t('app.name')}</div>
         <h2>{t('app.tagline')}</h2>
         <ul>
-          <li>💸 Income &amp; expense tracking</li>
-          <li>📊 Visual reports</li>
-          <li>🎯 Budgets &amp; saving goals</li>
-          <li>🔔 Smart alerts</li>
+          <li>💸 {t('auth.featureTracking')}</li>
+          <li>📊 {t('auth.featureReports')}</li>
+          <li>🎯 {t('auth.featureGoals')}</li>
+          <li>🔔 {t('auth.featureAlerts')}</li>
         </ul>
       </aside>
       <main className="auth-card">

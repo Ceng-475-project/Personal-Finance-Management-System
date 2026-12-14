@@ -59,7 +59,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - Sayfalar: `LoginPage`, `RegisterPage` (anlık doğrulama, şifre gücü göstergesi, şifre göster/gizle)
 - **Bitti:** kayıt/giriş/çıkış arayüzden çalışır, hatalar toast ile görünür
 
-### 5 · Layout & Dashboard — `feature/05-layout-dashboard`
+### ✅ 5 · Layout & Dashboard — `feature/05-layout-dashboard`
 - `Sidebar` (role göre menü), `Navbar` (dil, tema, bildirim zili, kullanıcı menüsü), `AppLayout`
 - `ThemeContext` (dark/light, localStorage)
 - `GET /api/dashboard/summary`: bu ay gelir/gider/bakiye, son işlemler

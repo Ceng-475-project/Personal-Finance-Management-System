@@ -13,6 +13,7 @@ import cors from 'cors';
 import { initSchema, isDatabaseEmpty } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
 import authRoutes from './routes/auth.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 // Prepare the database: create tables and insert demo data on first run.
 initSchema();
@@ -35,6 +36,7 @@ app.get('/api/health', (req, res) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Unknown API route
 app.use('/api', (req, res) => {
