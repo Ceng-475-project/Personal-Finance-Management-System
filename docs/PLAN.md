@@ -84,7 +84,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - UI: `GoalsPage`, `GoalCard` (ilerleme halkası), "ayda biriktirmen gereken: X" hesabı (vanilla JS util), %25/50/75/100 kilometre taşı bildirimi
 - **Bitti:** katkı eklenince ilerleme ve aylık hedef güncellenir
 
-### 9 · Faturalar — `feature/09-bills`
+### ✅ 9 · Faturalar — `feature/09-bills`
 - API: `/api/bills` CRUD, `PATCH /:id/pay` (ödenince işlem kaydı oluşturur, tekrarlıysa sonraki vadeyi açar)
 - UI: `BillsPage`, yaklaşan (≤3 gün) / gecikmiş rozetleri
 - **Bitti:** vadesi yaklaşan fatura dashboard'da uyarı olarak görünür

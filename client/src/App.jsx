@@ -13,10 +13,11 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import TransactionsPage from './pages/TransactionsPage.jsx';
 import BudgetsPage from './pages/BudgetsPage.jsx';
 import GoalsPage from './pages/GoalsPage.jsx';
+import BillsPage from './pages/BillsPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 
 // Pages that will be built in the next steps
-const COMING_SOON = { bills: 'Bills', reports: 'Reports', notifications: 'Notifications', profile: 'Profile' };
+const COMING_SOON = { reports: 'Reports', notifications: 'Notifications', profile: 'Profile' };
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/goals" element={<GoalsPage />} />
+              <Route path="/bills" element={<BillsPage />} />
               {Object.entries(COMING_SOON).map(([path, title]) => (
                 <Route key={path} path={`/${path}`} element={<ComingSoonPage title={title} />} />
               ))}
