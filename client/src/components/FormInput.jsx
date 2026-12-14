@@ -21,7 +21,7 @@ function FormInput({ label, name, type = 'text', error, icon, ...rest }) {
           name={name}
           type={isPassword && showPassword ? 'text' : type}
           aria-invalid={Boolean(error)}
-          className={icon ? 'with-icon' : ''}
+          className={[icon ? 'with-icon' : '', isPassword ? 'with-toggle' : ''].filter(Boolean).join(' ')}
           {...rest}
         />
         {isPassword && (

@@ -12,6 +12,7 @@ import AppLayout from './components/AppLayout.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import TransactionsPage from './pages/TransactionsPage.jsx';
 import ComingSoonPage from './pages/ComingSoonPage.jsx';
 
 function App() {
@@ -34,7 +35,7 @@ function App() {
                   }
                 >
                   <Route path="/" element={<DashboardPage />} />
-                  <Route path="/transactions" element={<ComingSoonPage titleKey="nav.transactions" />} />
+                  <Route path="/transactions" element={<TransactionsPage />} />
                   <Route path="/budgets" element={<ComingSoonPage titleKey="nav.budgets" />} />
                   <Route path="/goals" element={<ComingSoonPage titleKey="nav.goals" />} />
                   <Route path="/bills" element={<ComingSoonPage titleKey="nav.bills" />} />

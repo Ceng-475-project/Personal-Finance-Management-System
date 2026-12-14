@@ -8,9 +8,9 @@
 - **Gereksinim:** Node ≥ 22.13
 
 ## Git akışı (her adım için)
-Şimdilik main'e merge yok: her yeni branch **bir önceki adımın branch'inden** açılır (zincirleme).
+Her yeni adım `main` branch'inden yeni branch açılarak yapılır:
 ```bash
-git switch feature/(NN-1)-...             # bir önceki adımın branch'i
+git switch main && git pull               # güncel main
 git switch -c feature/NN-adim-adi         # yeni branch
 # ... geliştirme ...
 git add . && git commit -m "..."
@@ -66,7 +66,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - `DashboardPage`: `StatCard` ×4, son işlemler listesi
 - **Bitti:** girişten sonra dashboard açılır, tema ve dil değişir
 
-### 6 · Gelir/Gider — `feature/06-transactions`
+### ✅ 6 · Gelir/Gider — `feature/06-transactions`
 - API: `/api/transactions` CRUD (+ filtre: tarih, tür, kategori, arama; sayfalama), `/api/categories` CRUD
 - UI: `TransactionsPage`, `TransactionForm` (modal, ekle/düzenle), `TransactionTable`, `FilterBar`, `CategoryManager`
 - Uyarılar: silme onayı, negatif/boş tutar engeli, kullanılan kategori silinemez mesajı

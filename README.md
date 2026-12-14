@@ -80,6 +80,8 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | POST   | `/api/auth/login`    | public | sign in `{email, password}` → `{token, user}` |
 | GET    | `/api/auth/me`            | user   | current signed-in user          |
 | GET    | `/api/dashboard/summary`  | user   | balance, monthly totals, recent transactions, upcoming bills |
+| GET/POST/PUT/DELETE | `/api/transactions` | user | income/expense CRUD, filters, search, sorting, pagination |
+| GET/POST/PUT/DELETE | `/api/categories`   | user | list default + custom categories, manage custom categories |
 
 ### Security
 
