@@ -96,7 +96,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - UI: `ReportsPage`, tarih aralığı seçimi, CSV dışa aktarma
 - **Bitti:** 3 grafik doğru veriyle çizilir
 
-### 11 · Bildirim merkezi — `feature/11-notifications`
+### ✅ 11 · Bildirim merkezi — `feature/11-notifications`
 - API: `/api/notifications` listele, okundu yap, sil; giriş yapınca vade/bütçe kontrolü
 - UI: Navbar zil rozeti, `NotificationDropdown`, `NotificationsPage`
 - **Bitti:** bütçe/hedef/fatura olayları bildirime düşer

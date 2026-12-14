@@ -48,6 +48,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `routes/goalRoutes.js` | Financial goals CRUD, contributions and milestone alerts |
 | `routes/billRoutes.js` | Bills CRUD + mark paid (records expense & repeats recurring bills) |
 | `routes/reportRoutes.js` | Category breakdown and monthly income/expense/net reports |
+| `routes/notificationRoutes.js` | List notifications, sync due-bill reminders, mark read, delete |
 | `utils/budgetUtils.js` | Shared budget usage calculation and 80%/100% alert generator |
 | `utils/inputValidators.js` | Server side checks for email, password and name |
 | `utils/routeHelpers.js` | Small shared helpers: settings, activity log, money rounding |
@@ -70,6 +71,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `pages/GoalsPage.jsx` | Goals screen: saving targets, contributions and monthly plan |
 | `pages/BillsPage.jsx` | Bills screen: unpaid/paid tabs, due badges and mark-paid action |
 | `pages/ReportsPage.jsx` | Visual reports screen with pie, bar and line charts + CSV export |
+| `pages/NotificationsPage.jsx` | Notification center with All/Unread filter, mark read and delete |
 | `pages/ComingSoonPage.jsx` | Placeholder for pages that are not built yet |
 | `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
 | `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
@@ -154,6 +156,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | GET/POST/PUT/DELETE | `/api/goals`        | user | saving goals CRUD + `POST /:id/contributions` (milestones) |
 | GET/POST/PUT/DELETE | `/api/bills`        | user | upcoming bills CRUD + `PATCH /:id/pay` (auto-expense & repeat) |
 | GET                 | `/api/reports/*`    | user | `/by-category` and `/monthly` report aggregations |
+| GET/PATCH/DELETE    | `/api/notifications`| user | list, due-bill sync, mark read (`/:id/read`, `/read-all`), delete |
 
 ### Security
 
