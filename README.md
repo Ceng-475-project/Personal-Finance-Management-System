@@ -44,6 +44,8 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `routes/dashboardRoutes.js` | Summary numbers for the dashboard page |
 | `routes/transactionRoutes.js` | Income / expense CRUD with filters, search and pagination |
 | `routes/categoryRoutes.js` | Default and custom categories (CRUD) |
+| `routes/budgetRoutes.js` | Monthly/yearly spending budgets with spent calculation |
+| `utils/budgetUtils.js` | Shared budget usage calculation and 80%/100% alert generator |
 | `utils/inputValidators.js` | Server side checks for email, password and name |
 | `utils/routeHelpers.js` | Small shared helpers: settings, activity log, money rounding |
 | `tests/*.test.js` | Automated API and database tests (`npm test`); `testSetup.js` prepares a temporary database |
@@ -61,6 +63,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `pages/LoginPage.jsx`, `RegisterPage.jsx` | Sign-in and sign-up forms |
 | `pages/DashboardPage.jsx` | Balance cards, recent transactions, upcoming bills |
 | `pages/TransactionsPage.jsx` | Transactions screen: connects filter bar, table and dialogs |
+| `pages/BudgetsPage.jsx` | Budgets screen: spending limits, period tabs and progress cards |
 | `pages/ComingSoonPage.jsx` | Placeholder for pages that are not built yet |
 | `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
 | `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
@@ -70,6 +73,8 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `components/TransactionTable.jsx` | Table with edit / delete buttons and pagination |
 | `components/TransactionFormModal.jsx` | Add / edit transaction dialog |
 | `components/CategoryManagerModal.jsx` | Dialog to manage custom categories |
+| `components/BudgetCard.jsx`, `BudgetFormModal.jsx` | Budget progress card with warnings and add/edit dialog |
+| `components/ProgressBar.jsx` | Reusable color-coded progress bar (green / yellow / red) |
 | `components/Modal.jsx`, `ConfirmModal.jsx` | Generic dialog and the "Are you sure?" dialog |
 | `components/Button.jsx`, `FormInput.jsx`, `StatCard.jsx`, `ToastContainer.jsx` | Small reusable UI pieces |
 | `utils/formatters.js` | Currency, date and initials formatting (vanilla JS) |
@@ -134,6 +139,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | GET    | `/api/dashboard/summary`  | user   | balance, monthly totals, recent transactions, upcoming bills |
 | GET/POST/PUT/DELETE | `/api/transactions` | user | income/expense CRUD, filters, search, sorting, pagination |
 | GET/POST/PUT/DELETE | `/api/categories`   | user | list default + custom categories, manage custom categories |
+| GET/POST/PUT/DELETE | `/api/budgets`      | user | monthly/yearly category budgets with spent % and alerts |
 
 ### Security
 
