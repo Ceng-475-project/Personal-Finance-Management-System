@@ -1,0 +1,199 @@
+/**
+ * Vanilla JavaScript HTML5 <canvas> chart renderers (no external chart library).
+ *
+ *  drawPieChart(canvas, items)  – donut/pie chart of spending or income by category
+ *  drawBarChart(canvas, months) – grouped monthly income (green) vs expense (red) bars
+ *  drawLineChart(canvas, months)– monthly net savings trend line
+ *  exportMonthlyCsv(months)     – downloads the monthly report as a CSV file
+ */
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** '2026-12' -> 'Dec 26' */
+function shortMonth(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${String(y).slice(2)}`;
+}
+
+/** Formats large numbers compactly for axis labels (e.g. 45000 -> "45k"). */
+function shortNumber(val) {
+  const abs = Math.abs(val);
+  if (abs >= 1000) return `${(val / 1000).toFixed(abs >= 10000 ? 0 : 1)}k`;
+  return String(Math.round(val));
+}
+
+/** Prepares the canvas for HiDPI screens and returns { ctx, width, height }. */
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 400;
+  const height = canvas.clientHeight || 260;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  return { ctx, width, height };
+}
+
+function drawEmptyMessage(ctx, width, height, text = 'No data for this period') {
+  ctx.fillStyle = '#6b7280';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, width / 2, height / 2);
+}
+
+/** Draws a donut/pie chart for category totals. */
+export function drawPieChart(canvas, items = []) {
+  const { ctx, width, height } = setupCanvas(canvas);
+  const total = items.reduce((s, item) => s + item.total, 0);
+  if (!items.length || total <= 0) return drawEmptyMessage(ctx, width, height);
+
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(width, height) / 2 - 14;
+  let angle = -Math.PI / 2;
+
+  for (const item of items) {
+    const slice = (item.total / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, angle, angle + slice);
+    ctx.closePath();
+    ctx.fillStyle = item.color || '#6366f1';
+    ctx.fill();
+    angle += slice;
+  }
+
+  // Cut out the center circle to make a clean donut with the category count inside.
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.56, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  ctx.fillStyle = '#1f2937';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 16px Segoe UI, system-ui, sans-serif';
+  ctx.fillText(`${items.length} categories`, cx, cy);
+}
+
+/** Draws a grouped bar chart comparing monthly income and expense. */
+export function drawBarChart(canvas, months = []) {
+  const { ctx, width, height } = setupCanvas(canvas);
+  const maxVal = Math.max(0, ...months.flatMap((m) => [m.income, m.expense]));
+  if (!months.length || maxVal === 0) return drawEmptyMessage(ctx, width, height);
+
+  const pad = { top: 20, right: 16, bottom: 32, left: 48 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  // Horizontal gridlines & Y-axis labels
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.fillStyle = '#6b7280';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (plotH * i) / 4;
+    const val = maxVal * (1 - i / 4);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(shortNumber(val), pad.left - 8, y);
+  }
+
+  // Income (green) and Expense (red) bars per month
+  const groupW = plotW / months.length;
+  const barW = Math.max(8, Math.min(26, groupW * 0.32));
+
+  months.forEach((m, idx) => {
+    const center = pad.left + groupW * (idx + 0.5);
+    const incH = (m.income / maxVal) * plotH;
+    const expH = (m.expense / maxVal) * plotH;
+
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(center - barW - 2, pad.top + plotH - incH, barW, incH);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(center + 2, pad.top + plotH - expH, barW, expH);
+
+    ctx.fillStyle = '#6b7280';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(shortMonth(m.month), center, pad.top + plotH + 8);
+  });
+}
+
+/** Draws a line chart for monthly net savings (income - expense). */
+export function drawLineChart(canvas, months = []) {
+  const { ctx, width, height } = setupCanvas(canvas);
+  if (!months.length || months.every((m) => m.net === 0)) return drawEmptyMessage(ctx, width, height);
+
+  const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  const values = months.map((m) => m.net);
+  const minVal = Math.min(0, ...values);
+  const maxVal = Math.max(0, ...values);
+  const range = maxVal - minVal || 1;
+  const toY = (v) => pad.top + ((maxVal - v) / range) * plotH;
+
+  // Gridlines + Y-axis labels
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.fillStyle = '#6b7280';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const val = maxVal - (range * i) / 4;
+    const y = toY(val);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(width - pad.right, y);
+    ctx.stroke();
+    ctx.fillText(shortNumber(val), pad.left - 8, y);
+  }
+
+  // Compute (x, y) points
+  const stepX = months.length > 1 ? plotW / (months.length - 1) : 0;
+  const points = months.map((m, i) => ({
+    x: months.length > 1 ? pad.left + i * stepX : pad.left + plotW / 2,
+    y: toY(m.net),
+    label: shortMonth(m.month),
+  }));
+
+  // Draw connecting line
+  ctx.beginPath();
+  points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.lineWidth = 1;
+
+  // Draw data points and X-axis month labels
+  points.forEach((p) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#4f46e5';
+    ctx.fill();
+
+    ctx.fillStyle = '#6b7280';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(p.label, p.x, pad.top + plotH + 8);
+  });
+}
+
+/** Triggers a browser download of the monthly report as a CSV file (vanilla JS). */
+export function exportMonthlyCsv(months) {
+  const header = 'Month,Income,Expense,Net\n';
+  const rows = months.map((m) => `${m.month},${m.income},${m.expense},${m.net}`).join('\n');
+  const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'fintrack-monthly-report.csv';
+  link.click();
+  URL.revokeObjectURL(url);
+}

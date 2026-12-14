@@ -89,7 +89,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - UI: `BillsPage`, yaklaşan (≤3 gün) / gecikmiş rozetleri
 - **Bitti:** vadesi yaklaşan fatura dashboard'da uyarı olarak görünür
 
-### 10 · Raporlar — `feature/10-reports`
+### ✅ 10 · Raporlar — `feature/10-reports`
 - `utils/charts.js` (vanilla JS canvas): `drawPieChart`, `drawBarChart`, `drawLineChart` (tooltip, legend, animasyon)
 - React sarmalayıcı: `ChartCanvas` (useRef + useEffect)
 - API: `/api/reports/by-category`, `/monthly`

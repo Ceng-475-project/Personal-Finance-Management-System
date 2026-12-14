@@ -47,6 +47,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `routes/budgetRoutes.js` | Monthly/yearly spending budgets with spent calculation |
 | `routes/goalRoutes.js` | Financial goals CRUD, contributions and milestone alerts |
 | `routes/billRoutes.js` | Bills CRUD + mark paid (records expense & repeats recurring bills) |
+| `routes/reportRoutes.js` | Category breakdown and monthly income/expense/net reports |
 | `utils/budgetUtils.js` | Shared budget usage calculation and 80%/100% alert generator |
 | `utils/inputValidators.js` | Server side checks for email, password and name |
 | `utils/routeHelpers.js` | Small shared helpers: settings, activity log, money rounding |
@@ -68,6 +69,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `pages/BudgetsPage.jsx` | Budgets screen: spending limits, period tabs and progress cards |
 | `pages/GoalsPage.jsx` | Goals screen: saving targets, contributions and monthly plan |
 | `pages/BillsPage.jsx` | Bills screen: unpaid/paid tabs, due badges and mark-paid action |
+| `pages/ReportsPage.jsx` | Visual reports screen with pie, bar and line charts + CSV export |
 | `pages/ComingSoonPage.jsx` | Placeholder for pages that are not built yet |
 | `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
 | `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
@@ -80,12 +82,14 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `components/BudgetCard.jsx`, `BudgetFormModal.jsx` | Budget progress card with warnings and add/edit dialog |
 | `components/GoalCard.jsx`, `GoalFormModal.jsx`, `ContributionModal.jsx` | Goal progress card, goal dialog and contribution dialog |
 | `components/BillFormModal.jsx` | Add / edit bill dialog |
+| `components/ChartCanvas.jsx` | Thin React wrapper around `<canvas>` for vanilla JS charts |
 | `components/ProgressBar.jsx` | Reusable color-coded progress bar (green / yellow / red) |
 | `components/Modal.jsx`, `ConfirmModal.jsx` | Generic dialog and the "Are you sure?" dialog |
 | `components/Button.jsx`, `FormInput.jsx`, `StatCard.jsx`, `ToastContainer.jsx` | Small reusable UI pieces |
 | `utils/formatters.js` | Currency, date and initials formatting (vanilla JS) |
 | `utils/formValidation.js` | Form checks in the browser (vanilla JS) |
 | `utils/goalCalculator.js` | Monthly saving needed to reach a goal by its deadline (vanilla JS) |
+| `utils/canvasCharts.js` | Pure vanilla JS `<canvas>` pie, bar & line charts + CSV export |
 
 ## Requirements
 
@@ -149,6 +153,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | GET/POST/PUT/DELETE | `/api/budgets`      | user | monthly/yearly category budgets with spent % and alerts |
 | GET/POST/PUT/DELETE | `/api/goals`        | user | saving goals CRUD + `POST /:id/contributions` (milestones) |
 | GET/POST/PUT/DELETE | `/api/bills`        | user | upcoming bills CRUD + `PATCH /:id/pay` (auto-expense & repeat) |
+| GET                 | `/api/reports/*`    | user | `/by-category` and `/monthly` report aggregations |
 
 ### Security
 
