@@ -101,7 +101,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 - UI: Navbar zil rozeti, `NotificationDropdown`, `NotificationsPage`
 - **Bitti:** bütçe/hedef/fatura olayları bildirime düşer
 
-### 12 · Admin & Moderatör paneli — `feature/12-admin-panel`
+### ✅ 12 · Admin & Moderatör paneli — `feature/12-admin-panel`
 - API `/api/admin/*`: kullanıcı listesi, aktif/pasif (admin+moderator), rol değiştirme ve silme (sadece admin, kendini silemez), sistem ayarları (varsayılan para birimi, kayıt açık/kapalı, bütçe uyarı eşiği), platform analitiği (kullanıcı sayısı, aylık işlem trendi), aktivite logları
 - UI: `AdminDashboard`, `UserManagement`, `SystemSettings`, `ActivityLog`
 - **Bitti:** her rol yalnızca yetkili olduğu sayfaları görür; yetkisiz erişimde uyarı

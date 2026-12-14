@@ -181,6 +181,10 @@ input[type='color'] { padding: 2px; height: 40px; }
 .legend-name { flex: 1; }
 .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .notif-unread { background: #eef2ff; margin: 0 -0.75rem; padding-left: 0.75rem !important; padding-right: 0.75rem !important; border-radius: 8px; }
+.inline-select { width: auto; padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+.checkbox-stack { display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+.checkbox-row { display: flex !important; align-items: center; gap: 0.5rem; font-weight: 500 !important; cursor: pointer; }
+.checkbox-row input { width: auto; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 1000px) {
