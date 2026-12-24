@@ -1,6 +1,5 @@
-/** Sign-in page: checks the fields, shows server errors as toast messages. */
+/** Giriş sayfası: alanları kontrol eder, sunucu hatalarını bildirim kutusunda gösterir. */
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import FormInput from '../components/FormInput.jsx';
 import Button from '../components/Button.jsx';
@@ -8,21 +7,20 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { validateEmail } from '../utils/formValidation.js';
 
-function LoginPage() {
-  const { user, login } = useAuth();
+// Props: onNavigate('register') kayıt ekranına geçer
+function LoginPage({ onNavigate }) {
+  const { login } = useAuth(); // başarılı girişte kullanıcı state'i dolar, App ekranı kendisi değiştirir
   const toast = useToast();
-  const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) return <Navigate to="/" replace />;
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: null }); // clear the error while typing
+    setErrors({ ...errors, [e.target.name]: null }); // yazmaya başlayınca hata mesajı silinir
   };
 
+  // Form gönderilince önce istemci tarafı doğrulama, sonra sunucu isteği
   const handleSubmit = async (e) => {
     e.preventDefault();
     const next = { email: validateEmail(form.email), password: form.password ? null : 'Password is required' };
@@ -33,7 +31,6 @@ function LoginPage() {
     try {
       const signedIn = await login(form.email, form.password);
       toast.success(`Welcome back, ${signedIn.name}!`);
-      navigate('/', { replace: true });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -49,7 +46,7 @@ function LoginPage() {
         <Button type="submit" className="btn-block" loading={submitting}>Sign in</Button>
       </form>
       <p className="auth-hint">Demo: user@fintrack.com / Password123</p>
-      <p className="auth-switch">Don't have an account? <Link to="/register">Create account</Link></p>
+      <p className="auth-switch">Don't have an account? <button type="button" className="link-btn" onClick={() => onNavigate('register')}>Create account</button></p>
     </AuthLayout>
   );
 }

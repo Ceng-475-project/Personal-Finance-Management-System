@@ -21,14 +21,17 @@ export function getBudgets(userId, refDate, categoryId = null) {
               (SELECT COALESCE(SUM(t.amount), 0) FROM transactions t
                WHERE t.user_id = b.user_id AND t.category_id = b.category_id AND t.type = 'expense'
                  AND substr(t.date, 1, CASE b.period WHEN 'monthly' THEN 7 ELSE 4 END)
-                   = substr(?, 1, CASE b.period WHEN 'monthly' THEN 7 ELSE 4 END)) AS spent
+                   = substr(?, 1, CASE b.period WHEN 'monthly' THEN 7 ELSE 4 END)) AS spent,
+              (SELECT COALESCE(SUM(t.amount), 0) FROM transactions t
+               WHERE t.user_id = b.user_id AND t.category_id = b.category_id AND t.type = 'expense'
+                 AND substr(t.date, 1, 4) = substr(?, 1, 4)) AS year_spent
        FROM budgets b JOIN categories c ON c.id = b.category_id
        WHERE b.user_id = ? AND (? IS NULL OR b.category_id = ?)
        ORDER BY c.name`
     )
-    .all(refDate, userId, categoryId, categoryId);
+    .all(refDate, refDate, userId, categoryId, categoryId);
 
-  return rows.map((b) => ({ ...b, spent: round2(b.spent), percent: Math.round((b.spent / b.amount) * 100) }));
+  return rows.map((b) => ({ ...b, spent: round2(b.spent), year_spent: round2(b.year_spent), percent: Math.round((b.spent / b.amount) * 100) }));
 }
 
 /**

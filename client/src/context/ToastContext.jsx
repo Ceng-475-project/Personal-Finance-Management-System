@@ -16,7 +16,8 @@ export function ToastProvider({ children }) {
   const show = useCallback(
     (type, message) => {
       const id = nextId++;
-      setToasts((list) => [...list, { id, type, message }]);
+      // Aynı mesaj zaten ekrandaysa ikinci kez eklenmez
+      setToasts((list) => (list.some((t) => t.message === message) ? list : [...list, { id, type, message }]));
       setTimeout(() => remove(id), 4500); // auto-dismiss
     },
     [remove]

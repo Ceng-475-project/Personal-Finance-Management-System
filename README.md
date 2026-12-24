@@ -9,7 +9,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 
 | Layer    | Technology                                                    |
 |----------|---------------------------------------------------------------|
-| Frontend | React 18 (Vite), React Router, plain CSS, vanilla JavaScript  |
+| Frontend | React 18 (Vite), plain CSS, vanilla JavaScript                |
 | Backend  | Node.js, Express                                              |
 | Database | SQLite (Node's built-in `node:sqlite` module – no install)    |
 | Auth     | bcrypt password hashing + JWT                                 |
@@ -60,7 +60,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | File | Purpose |
 |------|---------|
 | `main.jsx` | Starts React and loads `index.css` |
-| `App.jsx` | Providers and the list of pages (routes) |
+| `App.jsx` | Provider'lar; giriş durumuna göre giriş ekranı veya uygulama |
 | `index.css` | All styles of the application |
 | `api/apiClient.js` | Sends requests to the server and attaches the login token |
 | `context/AuthContext.jsx` | Stores the signed-in user; `login`, `register`, `logout` |
@@ -75,10 +75,8 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `pages/NotificationsPage.jsx` | Notification center with All/Unread filter, mark read and delete |
 | `pages/AdminPage.jsx` | Role-gated Admin & Moderator panel (analytics, users, settings, logs) |
 | `pages/ProfilePage.jsx` | Update name, preferred currency and password |
-| `pages/NotFoundPage.jsx` | Clean 404 page for unknown URLs |
-| `components/AppLayout.jsx` | Frame of every signed-in page (sidebar + top bar + page) |
+| `components/AppLayout.jsx` | Sol menü + üst bar + seçili sayfa; sayfa geçişi (useState) ve rol kontrolü |
 | `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
-| `components/ProtectedRoute.jsx` | Blocks pages for signed-out users or wrong roles |
 | `components/AuthLayout.jsx` | Card layout of the login / register pages |
 | `components/FilterBar.jsx` | Search, type, category, date and sort controls |
 | `components/TransactionTable.jsx` | Table with edit / delete buttons and pagination |
@@ -101,6 +99,32 @@ income, expenses, budgets, financial goals and upcoming bills.
 
 - **Node.js 22.13 or newer** (needed for the built-in SQLite module)
 - Google Chrome or Microsoft Edge
+
+## Nasıl Çalıştırılır? (Türkçe)
+
+Gerekli: **Node.js 22.13 veya üstü**. Veritabanı (SQLite) için ayrıca kurulum gerekmez.
+
+```bash
+# 1. Tüm bağımlılıkları yükle (sadece ilk seferde)
+npm run install:all
+
+# 2. Ortam dosyasını oluştur (sadece ilk seferde)
+copy server\.env.example server\.env      # macOS/Linux: cp server/.env.example server/.env
+
+# 3. Sunucuyu (port 5000) ve arayüzü (port 5173) birlikte başlat
+npm run dev
+```
+
+Tarayıcıda (Chrome veya Edge) http://localhost:5173 adresini aç.
+
+| Rol | E-posta | Şifre |
+|-----|---------|-------|
+| Admin | admin@fintrack.com | Password123 |
+| Moderatör | moderator@fintrack.com | Password123 |
+| Kullanıcı | user@fintrack.com | Password123 |
+
+`npm run seed` veritabanını sıfırlayıp demo verilerini yeniden yükler (mevcut veriler silinir).
+`npm test` sunucu testlerini çalıştırır.
 
 ## Getting Started
 

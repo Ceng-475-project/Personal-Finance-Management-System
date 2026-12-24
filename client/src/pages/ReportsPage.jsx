@@ -1,12 +1,13 @@
 /**
- * Financial Reports page:
- *  - Range selector (3 / 6 / 12 months) + CSV export
- *  - Summary KPIs for the chosen period
- *  - 3 vanilla JS <canvas> charts: Category Pie, Monthly Bar, Net Trend Line
+ * Finansal raporlar sayfası:
+ *  - Dönem seçimi (3 / 6 / 12 ay) ve CSV dışa aktarma
+ *  - Seçilen dönemin özet kartları
+ *  - Saf JavaScript <canvas> ile 3 grafik: kategori halkası, aylık sütun, net birikim çizgisi
  */
 import { useEffect, useState } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import StatCard from '../components/StatCard.jsx';
 import ChartCanvas from '../components/ChartCanvas.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -14,7 +15,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 import { drawBarChart, drawLineChart, drawPieChart, exportMonthlyCsv } from '../utils/canvasCharts.js';
 
-/** Start date ('YYYY-MM-01') for the last N months. */
+/** Son N ayın başlangıç tarihi ('YYYY-AA-01'). */
 function rangeStartDate(months) {
   const now = new Date();
   const d = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
@@ -30,6 +31,7 @@ function ReportsPage() {
   const [monthly, setMonthly] = useState(null);
   const [categoryData, setCategoryData] = useState(null);
 
+  // Dönem veya gelir/gider seçimi değişince veriler yeniden çekilir
   useEffect(() => {
     const startDate = rangeStartDate(monthsCount);
     Promise.all([
@@ -55,7 +57,7 @@ function ReportsPage() {
           <p className="text-muted">Visual breakdown of your income, expenses and savings over time.</p>
         </div>
         <Button variant="secondary" onClick={() => exportMonthlyCsv(monthly.months)}>
-          ⬇️ Export CSV
+          <Icon name="download" size={16} /> Export CSV
         </Button>
       </div>
 
@@ -68,13 +70,13 @@ function ReportsPage() {
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Period Income" value={money(monthly.totals.income)} icon="📈" variant="success" />
-        <StatCard title="Period Expense" value={money(monthly.totals.expense)} icon="📉" variant="danger" />
-        <StatCard title="Period Net" value={money(monthly.totals.net)} icon="💰" variant={monthly.totals.net >= 0 ? 'primary' : 'warning'} />
+        <StatCard title="Period Income" value={money(monthly.totals.income)} icon="up" variant="success" />
+        <StatCard title="Period Expense" value={money(monthly.totals.expense)} icon="down" variant="danger" />
+        <StatCard title="Period Net" value={money(monthly.totals.net)} icon="wallet" variant={monthly.totals.net >= 0 ? 'primary' : 'warning'} />
       </section>
 
       <section className="two-columns">
-        {/* Pie / Donut Chart: Breakdown by Category */}
+        {/* Halka grafik: kategori dağılımı */}
         <div className="card">
           <div className="card-header">
             <h3>By Category ({pieType})</h3>
@@ -87,7 +89,7 @@ function ReportsPage() {
             </div>
           </div>
 
-          <ChartCanvas draw={drawPieChart} data={categoryData.categories} height={240} />
+          <ChartCanvas draw={drawPieChart} data={{ items: categoryData.categories, center: money(categoryData.grandTotal) }} height={240} />
 
           <ul className="legend-list">
             {categoryData.categories.map((c) => (
@@ -101,20 +103,20 @@ function ReportsPage() {
           </ul>
         </div>
 
-        {/* Grouped Bar Chart: Monthly Income vs Expense */}
+        {/* Sütun grafik: aylık gelir ve gider */}
         <div className="card">
           <div className="card-header">
             <h3>Monthly Income vs Expense</h3>
             <small className="text-muted">
-              <span className="legend-dot" style={{ background: '#16a34a' }} /> Income{' '}
-              <span className="legend-dot" style={{ background: '#dc2626' }} /> Expense
+              <span className="legend-dot" style={{ background: '#1f9d62' }} /> Income{' '}
+              <span className="legend-dot" style={{ background: '#e5604d' }} /> Expense
             </small>
           </div>
           <ChartCanvas draw={drawBarChart} data={monthly.months} height={280} />
         </div>
       </section>
 
-      {/* Line Chart: Monthly Net Savings Trend */}
+      {/* Çizgi grafik: aylık net birikim */}
       <div className="card">
         <div className="card-header">
           <h3>Monthly Net Savings Trend</h3>

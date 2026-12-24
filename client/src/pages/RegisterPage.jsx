@@ -1,28 +1,27 @@
-/** Sign-up page: validates every field before sending the form to the API. */
+/** Kayıt sayfası: form API'ye gönderilmeden önce her alan doğrulanır. */
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout.jsx';
 import FormInput from '../components/FormInput.jsx';
 import Button from '../components/Button.jsx';
+import PasswordStrength from '../components/PasswordStrength.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { validateEmail, validateName, validatePassword } from '../utils/formValidation.js';
 
-function RegisterPage() {
-  const { user, register } = useAuth();
+// Props: onNavigate('login') giriş ekranına döner
+function RegisterPage({ onNavigate }) {
+  const { register } = useAuth(); // kayıt başarılı olunca kullanıcı otomatik giriş yapmış olur
   const toast = useToast();
-  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-
-  if (user) return <Navigate to="/" replace />;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: null });
   };
 
+  // Herhangi bir alanda hata varsa istek gönderilmez, kullanıcı uyarılır
   const handleSubmit = async (e) => {
     e.preventDefault();
     const next = {
@@ -38,7 +37,6 @@ function RegisterPage() {
     try {
       const created = await register({ name: form.name, email: form.email, password: form.password });
       toast.success(`Your account has been created. Welcome, ${created.name}!`);
-      navigate('/', { replace: true });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -52,10 +50,12 @@ function RegisterPage() {
         <FormInput label="Full name" name="name" value={form.name} onChange={handleChange} error={errors.name} autoFocus />
         <FormInput label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
         <FormInput label="Password" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} />
+        {/* Şifre gücünü anlık gösterir */}
+        <PasswordStrength password={form.password} />
         <FormInput label="Confirm password" name="confirm" type="password" value={form.confirm} onChange={handleChange} error={errors.confirm} />
         <Button type="submit" className="btn-block" loading={submitting}>Create account</Button>
       </form>
-      <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+      <p className="auth-switch">Already have an account? <button type="button" className="link-btn" onClick={() => onNavigate('login')}>Sign in</button></p>
     </AuthLayout>
   );
 }

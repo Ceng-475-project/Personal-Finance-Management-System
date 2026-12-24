@@ -1,13 +1,15 @@
 /**
- * User Profile page: update full name & preferred currency, and change password.
+ * Profil sayfası: ad ve para birimi güncelleme, şifre değiştirme.
  */
 import { useState } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import PasswordStrength from '../components/PasswordStrength.jsx';
 import FormInput from '../components/FormInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { validateName, validatePassword } from '../utils/formValidation.js';
+import { getInitials } from '../utils/formatters.js';
 
 function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -21,6 +23,7 @@ function ProfilePage() {
   const [passErrors, setPassErrors] = useState({});
   const [savingPass, setSavingPass] = useState(false);
 
+  // Profil bilgilerini doğrulayıp kaydeder
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     const err = validateName(profile.name);
@@ -39,6 +42,7 @@ function ProfilePage() {
     }
   };
 
+  // Şifre değiştirme: mevcut şifre sunucuda ayrıca kontrol edilir
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     const next = {
@@ -71,12 +75,20 @@ function ProfilePage() {
         <p className="text-muted">Manage your personal details, currency preference and password.</p>
       </div>
 
-      <section className="two-columns">
-        {/* Account Details */}
+      <section className="two-columns equal">
+        {/* Hesap bilgileri */}
         <form className="card" onSubmit={handleProfileSubmit} noValidate>
           <div className="card-header">
             <h3>Account Details</h3>
             <span className={`role-badge role-${user.role}`}>{user.role}</span>
+          </div>
+
+          <div className="card-title" style={{ marginBottom: '1rem' }}>
+            <span className="avatar avatar-lg">{getInitials(user.name)}</span>
+            <div>
+              <strong>{user.name}</strong>
+              <small>{user.email}</small>
+            </div>
           </div>
 
           <FormInput
@@ -98,7 +110,7 @@ function ProfilePage() {
           <Button type="submit" loading={savingProfile}>Save Profile</Button>
         </form>
 
-        {/* Change Password */}
+        {/* Şifre değiştirme */}
         <form className="card" onSubmit={handlePasswordSubmit} noValidate>
           <div className="card-header">
             <h3>Change Password</h3>
@@ -120,6 +132,7 @@ function ProfilePage() {
             onChange={(e) => { setPasswords({ ...passwords, newPassword: e.target.value }); setPassErrors({ ...passErrors, newPassword: null }); }}
             error={passErrors.newPassword}
           />
+          <PasswordStrength password={passwords.newPassword} />
           <FormInput
             label="Confirm New Password"
             name="confirm"
@@ -129,7 +142,7 @@ function ProfilePage() {
             error={passErrors.confirm}
           />
 
-          <Button type="submit" variant="secondary" loading={savingPass}>Update Password</Button>
+          <Button type="submit" loading={savingPass}>Update Password</Button>
         </form>
       </section>
     </div>

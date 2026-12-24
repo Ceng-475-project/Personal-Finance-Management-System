@@ -1,10 +1,11 @@
 /**
- * Bills page: summary cards, unpaid/paid filter tabs, overdue & due-soon badges,
- * mark-paid action (records expense + schedules next recurring bill), and CRUD dialogs.
+ * Faturalar sayfası: özet kartları, ödenmiş/ödenmemiş sekmeleri, gecikme etiketleri,
+ * "ödendi" işlemi (gider kaydı açar, tekrarlayan faturayı planlar) ve ekle/sil/düzenle.
  */
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import StatCard from '../components/StatCard.jsx';
 import BillFormModal from '../components/BillFormModal.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
@@ -12,7 +13,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { daysUntil, formatCurrency, formatDate } from '../utils/formatters.js';
 
-/** Status badge for a bill row based on paid state and remaining days. */
+/** Ödeme durumu ve kalan güne göre satırdaki durum etiketi. */
 function billStatus(bill, reminderDays) {
   if (bill.is_paid) return { className: 'pill-success', text: 'Paid' };
   const days = daysUntil(bill.due_date);
@@ -26,7 +27,7 @@ function BillsPage() {
   const { user } = useAuth();
   const toast = useToast();
 
-  const [bills, setBills] = useState(null); // null = loading
+  const [bills, setBills] = useState(null); // null = yükleniyor
   const [reminderDays, setReminderDays] = useState(3);
   const [categories, setCategories] = useState([]);
   const [tab, setTab] = useState('unpaid');
@@ -95,6 +96,7 @@ function BillsPage() {
 
   if (!bills) return <p className="text-muted">Loading...</p>;
 
+  // Özet kartları ve sekme filtresi için hesaplar
   const unpaid = bills.filter((b) => !b.is_paid);
   const dueSoonCount = unpaid.filter((b) => daysUntil(b.due_date) <= reminderDays).length;
   const unpaidTotal = unpaid.reduce((sum, b) => sum + b.amount, 0);
@@ -108,13 +110,13 @@ function BillsPage() {
           <h2>Bills</h2>
           <p className="text-muted">Track upcoming bills, mark them paid and auto-schedule recurring payments.</p>
         </div>
-        <Button onClick={() => openForm()}>+ Add Bill</Button>
+        <Button onClick={() => openForm()}><Icon name="plus" size={16} /> Add bill</Button>
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Unpaid Total" value={money(unpaidTotal)} subtitle={`${unpaid.length} unpaid bill(s)`} icon="🧾" variant="danger" />
-        <StatCard title={`Due Soon (≤${reminderDays}d)`} value={dueSoonCount} subtitle="Overdue or approaching" icon="⚠️" variant={dueSoonCount > 0 ? 'warning' : 'primary'} />
-        <StatCard title="Paid Bills" value={bills.length - unpaid.length} icon="✅" variant="success" />
+        <StatCard title="Unpaid Total" value={money(unpaidTotal)} subtitle={`${unpaid.length} unpaid bill(s)`} icon="wallet" variant="danger" />
+        <StatCard title={`Due Soon (≤${reminderDays}d)`} value={dueSoonCount} subtitle="Overdue or approaching" icon="warning" variant={dueSoonCount > 0 ? 'warning' : 'primary'} />
+        <StatCard title="Paid Bills" value={bills.length - unpaid.length} icon="check" variant="success" />
       </section>
 
       <div className="period-tabs">
@@ -134,7 +136,7 @@ function BillsPage() {
           <div className="table-scroll">
             <table className="data-table">
               <thead>
-                <tr><th>Bill</th><th>Due Date</th><th>Recurrence</th><th>Status</th><th className="text-right">Amount</th><th /></tr>
+                <tr><th>Bill</th><th>Due Date</th><th>Recurrence</th><th>Status</th><th className="text-right">Amount</th><th className="text-right">Actions</th></tr>
               </thead>
               <tbody>
                 {visible.map((bill) => {
@@ -149,11 +151,11 @@ function BillsPage() {
                       <td className="text-right nowrap">
                         {!bill.is_paid && (
                           <>
-                            <Button className="btn-sm" onClick={() => handleMarkPaid(bill)}>Mark Paid</Button>{' '}
-                            <Button variant="secondary" className="btn-sm" onClick={() => openForm(bill)}>Edit</Button>{' '}
+                            <Button variant="secondary" className="btn-sm" onClick={() => handleMarkPaid(bill)}><Icon name="check" size={14} /> Mark paid</Button>{' '}
+                            <button className="icon-btn" title="Edit" aria-label="Edit bill" onClick={() => openForm(bill)}><Icon name="edit" size={16} /></button>
                           </>
                         )}
-                        <Button variant="danger" className="btn-sm" onClick={() => setDeleteTarget(bill)}>Delete</Button>
+                        <button className="icon-btn danger" title="Delete" aria-label="Delete bill" onClick={() => setDeleteTarget(bill)}><Icon name="trash" size={16} /></button>
                       </td>
                     </tr>
                   );

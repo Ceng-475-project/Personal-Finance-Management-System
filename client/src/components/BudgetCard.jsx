@@ -1,50 +1,64 @@
 /**
- * Card showing one category budget, its spending progress and warning state.
- * Props: budget, threshold, currency, onEdit(budget), onDelete(budget)
+ * Tek bir kategori bütçesinin kartı: harcama, ilerleme çubuğu ve uyarı durumu.
+ * Props: budget, threshold (uyarı yüzdesi), currency, onEdit(budget), onDelete(budget)
  */
-import Button from './Button.jsx';
+import CategoryBadge from './CategoryBadge.jsx';
+import Icon from './Icon.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 
 function BudgetCard({ budget, threshold, currency, onEdit, onDelete }) {
+  const money = (v) => formatCurrency(v, currency);
   const remaining = budget.amount - budget.spent;
   const exceeded = budget.percent >= 100;
   const nearLimit = !exceeded && budget.percent >= threshold;
+  // Üç durum: aşıldı (kırmızı), limite yakın (turuncu), güvenli (yeşil)
+  const status = exceeded ? ['pill-danger', 'Exceeded'] : nearLimit ? ['pill-warning', 'Near limit'] : ['pill-success', 'Safe'];
 
   return (
-    <article className={`card budget-card ${exceeded ? 'budget-exceeded' : nearLimit ? 'budget-near' : ''}`}>
+    <article className="card budget-card">
       <div className="card-header">
-        <span className="cat-pill" style={{ background: `${budget.category_color}22`, color: budget.category_color }}>
-          {budget.category_icon} {budget.category_name}
-        </span>
-        <span className="pill pill-neutral">{budget.period}</span>
+        <div className="card-title">
+          <CategoryBadge icon={budget.category_icon} color={budget.category_color} />
+          <div>
+            <strong>{budget.category_name}</strong>
+            <small>
+              {budget.period === 'monthly' ? 'Monthly' : 'Yearly'} limit
+              {budget.monthlyAmount && ` (${money(budget.monthlyAmount)} × 12)`}
+            </small>
+          </div>
+        </div>
+        <span className={`pill ${status[0]}`}>{status[1]}</span>
       </div>
 
       <div className="budget-amounts">
-        <strong>{formatCurrency(budget.spent, currency)}</strong>
-        <span className="text-muted"> / {formatCurrency(budget.amount, currency)}</span>
+        <div>
+          <small className="text-muted">Spent</small>
+          <strong>{money(budget.spent)}</strong>
+        </div>
+        <div className="text-right">
+          <small className="text-muted">of {money(budget.amount)}</small>
+          <strong>{budget.percent}%</strong>
+        </div>
       </div>
 
       <ProgressBar percent={budget.percent} threshold={threshold} />
 
-      <div className="budget-meta">
-        <small className={exceeded ? 'text-danger' : 'text-muted'}>
-          {exceeded
-            ? `Over budget by ${formatCurrency(Math.abs(remaining), currency)}`
-            : `${formatCurrency(remaining, currency)} remaining`}
-        </small>
-        <strong>{budget.percent}%</strong>
-      </div>
-
       {(exceeded || nearLimit) && (
-        <div className={`budget-alert ${exceeded ? 'pill-danger' : 'pill-warning'}`}>
-          {exceeded ? '⚠️ Budget limit exceeded!' : `⚠️ Approaching limit (${threshold}%+)`}
+        <div className={`budget-alert ${status[0]}`}>
+          <Icon name="warning" size={15} />{' '}
+          {exceeded ? `You are ${money(Math.abs(remaining))} over this limit.` : `Only ${money(remaining)} left (warning at ${threshold}%).`}
         </div>
       )}
 
-      <div className="budget-actions">
-        <Button variant="secondary" className="btn-sm" onClick={() => onEdit(budget)}>Edit</Button>
-        <Button variant="danger" className="btn-sm" onClick={() => onDelete(budget)}>Delete</Button>
+      <div className="budget-meta">
+        <span className={exceeded ? 'text-danger' : ''}>
+          {exceeded ? `${money(Math.abs(remaining))} over` : `Remaining ${money(remaining)}`}
+        </span>
+        <div className="budget-actions">
+          <button className="icon-btn" title="Edit" aria-label="Edit budget" onClick={() => onEdit(budget)}><Icon name="edit" size={16} /></button>
+          <button className="icon-btn danger" title="Delete" aria-label="Delete budget" onClick={() => onDelete(budget)}><Icon name="trash" size={16} /></button>
+        </div>
       </div>
     </article>
   );

@@ -27,7 +27,7 @@ async function request(method, url, body) {
     // Expired or invalid session: remove the token and go back to the login page.
     if (res.status === 401 && token && !url.startsWith('/auth/login')) {
       tokenStorage.clear();
-      window.location.href = '/login';
+      window.location.reload(); // sayfa yenilenir, token olmadığı için giriş ekranı gelir
     }
     throw new Error(data.message || 'Something went wrong');
   }

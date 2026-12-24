@@ -1,10 +1,11 @@
 /**
- * Transactions page: filtered totals, filter bar, paginated table,
- * add/edit dialog, category manager and delete confirmation.
+ * İşlemler sayfası: filtrelenmiş toplamlar, filtre çubuğu, sayfalı tablo,
+ * ekle/düzenle penceresi, kategori yönetimi ve silme onayı.
  */
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import StatCard from '../components/StatCard.jsx';
 import FilterBar from '../components/FilterBar.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
@@ -22,7 +23,7 @@ function TransactionsPage() {
   const toast = useToast();
 
   const [categories, setCategories] = useState([]);
-  const [transactions, setTransactions] = useState(null); // null = still loading
+  const [transactions, setTransactions] = useState(null); // null = henüz yükleniyor
   const [totals, setTotals] = useState({ income: 0, expense: 0, net: 0 });
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -38,7 +39,7 @@ function TransactionsPage() {
   }, [toast]);
 
   const loadTransactions = useCallback(() => {
-    // send only the filters that have a value
+    // sadece değeri dolu olan filtreler sunucuya gönderilir
     const active = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
     api
       .get(`/transactions?${new URLSearchParams({ page, limit: 15, ...active })}`)
@@ -55,7 +56,7 @@ function TransactionsPage() {
 
   const changeFilters = (patch) => {
     setFilters((f) => ({ ...f, ...patch }));
-    setPage(1); // go back to the first page when a filter changes
+    setPage(1); // filtre değişince ilk sayfaya dönülür
   };
 
   const openForm = (tx = null) => {
@@ -69,7 +70,7 @@ function TransactionsPage() {
         ? await api.put(`/transactions/${editingTx.id}`, payload)
         : await api.post('/transactions', payload);
       toast.success(editingTx ? 'Transaction updated.' : 'Transaction added.');
-      // show budget warnings (80% / 100%) returned by the server
+      // sunucudan gelen bütçe uyarıları (%80 / %100) gösterilir
       res.alerts?.forEach((msg) => toast.warning(msg));
       setFormOpen(false);
       loadTransactions();
@@ -89,6 +90,7 @@ function TransactionsPage() {
     setDeleteTarget(null);
   };
 
+  // Tutarları kullanıcının para birimiyle biçimlendirir
   const money = (value) => formatCurrency(value, user.currency);
 
   return (
@@ -98,16 +100,16 @@ function TransactionsPage() {
           <h2>Transactions</h2>
           <p className="text-muted">Track, filter and manage all your income and expenses.</p>
         </div>
-        <div>
-          <Button variant="secondary" onClick={() => setCategoriesOpen(true)}>🏷️ Categories</Button>{' '}
-          <Button onClick={() => openForm()}>+ Add Transaction</Button>
+        <div className="header-actions">
+          <Button variant="secondary" onClick={() => setCategoriesOpen(true)}><Icon name="tag" size={16} /> Manage categories</Button>
+          <Button onClick={() => openForm()}><Icon name="plus" size={16} /> Add transaction</Button>
         </div>
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Filtered Income" value={money(totals.income)} icon="📈" variant="success" />
-        <StatCard title="Filtered Expense" value={money(totals.expense)} icon="📉" variant="danger" />
-        <StatCard title="Filtered Net" value={money(totals.net)} icon="💰" variant={totals.net >= 0 ? 'primary' : 'warning'} />
+        <StatCard title="Filtered Income" value={money(totals.income)} icon="up" variant="success" />
+        <StatCard title="Filtered Expense" value={money(totals.expense)} icon="down" variant="danger" />
+        <StatCard title="Filtered Net" value={money(totals.net)} icon="wallet" variant={totals.net >= 0 ? 'primary' : 'warning'} />
       </section>
 
       <FilterBar filters={filters} categories={categories} onChange={changeFilters} onReset={() => changeFilters(DEFAULT_FILTERS)} />

@@ -1,19 +1,25 @@
 /**
- * Notifications center: shows budget alerts, goal milestones, bill reminders and
- * system messages with All/Unread filtering, mark read, mark all read and delete.
+ * Bildirim merkezi: bütçe uyarıları, hedef aşamaları, fatura hatırlatmaları ve sistem
+ * mesajları; tümü/okunmamış filtresi, okundu işaretleme ve silme.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-const TYPE_ICONS = { budget: '⚠️', goal: '🎯', bill: '🧾', system: '🔔' };
+// Bildirim türüne göre [ikon adı, renk sınıfı]
+const TYPE_STYLES = {
+  budget: ['warning', 'pill-warning'],
+  goal: ['goals', 'pill-success'],
+  bill: ['bills', 'pill-danger'],
+  system: ['bell', 'pill-neutral'],
+};
 
-function NotificationsPage() {
+// Props: setUnreadCount(sayı) – menüdeki bildirim sayacını günceller
+function NotificationsPage({ setUnreadCount }) {
   const toast = useToast();
-  const { setUnreadCount } = useOutletContext();
-  const [items, setItems] = useState(null); // null = loading
+  const [items, setItems] = useState(null); // null = yükleniyor
   const [filter, setFilter] = useState('all');
 
   const load = useCallback(() => {
@@ -69,7 +75,7 @@ function NotificationsPage() {
           <p className="text-muted">Budget alerts, goal milestones and upcoming bill reminders.</p>
         </div>
         <Button variant="secondary" disabled={unreadCount === 0} onClick={markAllRead}>
-          ✔ Mark all read ({unreadCount})
+          <Icon name="check" size={16} /> Mark all as read ({unreadCount})
         </Button>
       </div>
 
@@ -88,11 +94,13 @@ function NotificationsPage() {
           </p>
         </div>
       ) : (
-        <div className="card">
-          <ul className="item-list">
+        <div className="card table-card">
+          <ul className="item-list notif-list">
             {visible.map((n) => (
               <li key={n.id} className={n.is_read ? '' : 'notif-unread'}>
-                <span className="cat-badge">{TYPE_ICONS[n.type] || '🔔'}</span>
+                <span className={`cat-badge ${(TYPE_STYLES[n.type] || TYPE_STYLES.system)[1]}`}>
+                  <Icon name={(TYPE_STYLES[n.type] || TYPE_STYLES.system)[0]} />
+                </span>
                 <div className="item-info">
                   <strong>{n.message}</strong>
                   <small className="text-muted">{n.type} · {n.created_at}</small>
@@ -103,7 +111,7 @@ function NotificationsPage() {
                       <Button variant="secondary" className="btn-sm" onClick={() => markRead(n.id)}>Mark read</Button>{' '}
                     </>
                   )}
-                  <Button variant="danger" className="btn-sm" onClick={() => remove(n.id)}>Delete</Button>
+                  <button className="icon-btn danger" title="Delete" aria-label="Delete notification" onClick={() => remove(n.id)}><Icon name="trash" size={16} /></button>
                 </div>
               </li>
             ))}

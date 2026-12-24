@@ -1,10 +1,11 @@
 /**
- * Financial goals page: summary cards, goal progress cards,
- * add/edit goal dialog, contribution dialog and delete confirmation.
+ * Hedefler sayfası: özet kartları, hedef kartları, ekle/düzenle penceresi,
+ * para ekleme penceresi ve silme onayı.
  */
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
+import Icon from '../components/Icon.jsx';
 import StatCard from '../components/StatCard.jsx';
 import GoalCard from '../components/GoalCard.jsx';
 import GoalFormModal from '../components/GoalFormModal.jsx';
@@ -18,7 +19,7 @@ function GoalsPage() {
   const { user } = useAuth();
   const toast = useToast();
 
-  const [goals, setGoals] = useState(null); // null = loading
+  const [goals, setGoals] = useState(null); // null = yükleniyor
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [contributingTo, setContributingTo] = useState(null);
@@ -72,6 +73,7 @@ function GoalsPage() {
 
   if (!goals) return <p className="text-muted">Loading...</p>;
 
+  // Üstteki özet kartlarının hesapları
   const totalSaved = goals.reduce((s, g) => s + g.current_amount, 0);
   const totalTarget = goals.reduce((s, g) => s + g.target_amount, 0);
   const completedCount = goals.filter((g) => g.status === 'completed').length;
@@ -84,13 +86,13 @@ function GoalsPage() {
           <h2>Financial Goals</h2>
           <p className="text-muted">Set saving targets, add contributions and track how much to save each month.</p>
         </div>
-        <Button onClick={() => openForm()}>+ New Goal</Button>
+        <Button onClick={() => openForm()}><Icon name="plus" size={16} /> New goal</Button>
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Total Saved" value={money(totalSaved)} icon="💰" variant="success" />
-        <StatCard title="Total Target" value={money(totalTarget)} icon="🎯" />
-        <StatCard title="Completed" value={`${completedCount} / ${goals.length}`} icon="🏆" variant="primary" />
+        <StatCard title="Total Saved" value={money(totalSaved)} icon="up" variant="success" />
+        <StatCard title="Total Target" value={money(totalTarget)} icon="goals" />
+        <StatCard title="Completed" value={`${completedCount} / ${goals.length}`} icon="check" variant="primary" />
       </section>
 
       {goals.length === 0 ? (

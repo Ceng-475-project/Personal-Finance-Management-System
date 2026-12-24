@@ -30,6 +30,7 @@ export function AuthProvider({ children }) {
   const register = async (form) => saveSession(await api.post('/auth/register', form));
   const logout = () => {
     tokenStorage.clear();
+    sessionStorage.removeItem('page'); // sonraki giriş ana sayfadan başlasın
     setUser(null);
   };
 

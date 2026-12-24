@@ -1,5 +1,5 @@
 /**
- * Add / edit transaction dialog.
+ * İşlem ekleme / düzenleme penceresi.
  * Props: open, initialData (null when adding), categories, onSave(payload), onClose()
  */
 import { useEffect, useState } from 'react';
@@ -8,14 +8,14 @@ import Button from './Button.jsx';
 import FormInput from './FormInput.jsx';
 
 const EMPTY = { type: 'expense', category_id: '', amount: '', date: '', description: '' };
-const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+const today = () => new Date().toLocaleDateString('en-CA'); // yerel saatle YYYY-AA-GG
 
 function TransactionFormModal({ open, initialData, categories, onSave, onClose }) {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  // Fill the form every time the dialog opens
+  // Pencere her açıldığında form doldurulur
   useEffect(() => {
     if (!open) return;
     setForm(initialData ? { ...initialData, category_id: String(initialData.category_id), amount: String(initialData.amount) } : { ...EMPTY, date: today() });
@@ -44,7 +44,7 @@ function TransactionFormModal({ open, initialData, categories, onSave, onClose }
   return (
     <Modal open={open} wide title={initialData ? 'Edit Transaction' : 'New Transaction'} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate>
-        {/* Income / expense switch: changing it also resets the category */}
+        {/* Gelir / gider seçimi: değişince kategori de sıfırlanır */}
         <div className="type-toggle">
           {['expense', 'income'].map((type) => (
             <button
@@ -53,7 +53,7 @@ function TransactionFormModal({ open, initialData, categories, onSave, onClose }
               className={form.type === type ? `type-btn active-${type}` : 'type-btn'}
               onClick={() => setForm((f) => ({ ...f, type, category_id: '' }))}
             >
-              {type === 'expense' ? '📉 Expense' : '📈 Income'}
+              {type === 'expense' ? 'Expense' : 'Income'}
             </button>
           ))}
         </div>

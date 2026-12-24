@@ -1,9 +1,9 @@
 /**
- * Admin & Moderator Panel:
- *  - Overview: platform KPIs & monthly transaction volume
- *  - Users: activate/deactivate (admin+moderator), role change & delete (admin only)
- *  - Settings: global system settings (admin only)
- *  - Activity Log: audit trail of system actions
+ * Admin ve Moderatör paneli:
+ *  - Overview: platform istatistikleri ve aylık işlem hacmi
+ *  - Users: aktif/pasif yapma (admin + moderatör), rol değiştirme ve silme (sadece admin)
+ *  - Settings: genel sistem ayarları (sadece admin)
+ *  - Activity Log: sistemde yapılan işlemlerin kaydı
  */
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/apiClient.js';
@@ -17,6 +17,7 @@ import { useToast } from '../context/ToastContext.jsx';
 function AdminPage() {
   const { user } = useAuth();
   const toast = useToast();
+  // Moderatör ile admin yetkileri bu değişkene göre ayrılır
   const isAdmin = user.role === 'admin';
 
   const [tab, setTab] = useState('overview');
@@ -26,6 +27,7 @@ function AdminPage() {
   const [settings, setSettings] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
+  // Tüm panel verileri tek seferde yüklenir; ayarlar sadece admin için istenir
   const loadAll = useCallback(() => {
     const reqs = [api.get('/admin/analytics'), api.get('/admin/users'), api.get('/admin/logs')];
     if (isAdmin) reqs.push(api.get('/admin/settings'));
@@ -109,10 +111,10 @@ function AdminPage() {
       {tab === 'overview' && (
         <>
           <section className="stat-grid">
-            <StatCard title="Total Users" value={analytics.stats.totalUsers} subtitle={`${analytics.stats.activeUsers} active`} icon="👥" />
-            <StatCard title="Transactions" value={analytics.stats.totalTransactions} subtitle="Across all users" icon="💸" variant="success" />
-            <StatCard title="Budgets & Goals" value={`${analytics.stats.totalBudgets} / ${analytics.stats.totalGoals}`} subtitle="Active tracking" icon="🎯" />
-            <StatCard title="Server Uptime" value={`${Math.floor(analytics.stats.uptimeSeconds / 60)}m`} subtitle={`${analytics.stats.totalBills} bills`} icon="⚙️" variant="warning" />
+            <StatCard title="Total Users" value={analytics.stats.totalUsers} subtitle={`${analytics.stats.activeUsers} active`} icon="users" />
+            <StatCard title="Transactions" value={analytics.stats.totalTransactions} subtitle="Across all users" icon="activity" variant="success" />
+            <StatCard title="Budgets & Goals" value={`${analytics.stats.totalBudgets} / ${analytics.stats.totalGoals}`} subtitle="Active tracking" icon="goals" />
+            <StatCard title="Server Uptime" value={`${Math.floor(analytics.stats.uptimeSeconds / 60)}m`} subtitle={`${analytics.stats.totalBills} bills`} icon="shield" variant="warning" />
           </section>
 
           <div className="card table-card">

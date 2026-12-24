@@ -56,7 +56,7 @@ Commit: `chore: project scaffold (React + Vite client, Express server)`
 ### ✅ 4 · Auth arayüzü & uyarı altyapısı — `feature/04-auth-ui`
 - `api/apiClient.js`: fetch sarmalayıcı (token ekler, 401'de çıkış)
 - Context'ler: `AuthContext`, `ToastContext` (dil/tema context'i yok)
-- Component'ler: `Toast`, `ConfirmModal`, `FormInput` (props: label, error…), `Button`, `ProtectedRoute` (rol kontrolü)
+- Component'ler: `Toast`, `ConfirmModal`, `FormInput` (props: label, error…), `Button`, `AppLayout` (sayfa geçişi ve rol kontrolü)
 - Sayfalar: `LoginPage`, `RegisterPage` (anlık doğrulama, şifre gücü göstergesi, şifre göster/gizle)
 - **Bitti:** kayıt/giriş/çıkış arayüzden çalışır, hatalar toast ile görünür
 

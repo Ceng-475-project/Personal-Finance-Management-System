@@ -1,9 +1,10 @@
 /**
- * Vanilla JavaScript HTML5 <canvas> chart renderers (no external chart library).
+ * Saf JavaScript ile HTML5 <canvas> grafik çizimleri (harici grafik kütüphanesi yok).
  *
  *  drawPieChart(canvas, items)  – donut/pie chart of spending or income by category
  *  drawBarChart(canvas, months) – grouped monthly income (green) vs expense (red) bars
  *  drawLineChart(canvas, months)– monthly net savings trend line
+ *  drawSparkline(canvas, points)– ana sayfadaki bakiye çizgisi
  *  exportMonthlyCsv(months)     – downloads the monthly report as a CSV file
  */
 
@@ -32,7 +33,7 @@ function setupCanvas(canvas) {
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, width, height);
-  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  ctx.font = '12px Plus Jakarta Sans, Segoe UI, sans-serif';
   return { ctx, width, height };
 }
 
@@ -44,7 +45,8 @@ function drawEmptyMessage(ctx, width, height, text = 'No data for this period') 
 }
 
 /** Draws a donut/pie chart for category totals. */
-export function drawPieChart(canvas, items = []) {
+// data: { items: kategori toplamları, center: halkanın ortasına yazılacak toplam }
+export function drawPieChart(canvas, { items = [], center = '' } = {}) {
   const { ctx, width, height } = setupCanvas(canvas);
   const total = items.reduce((s, item) => s + item.total, 0);
   if (!items.length || total <= 0) return drawEmptyMessage(ctx, width, height);
@@ -65,17 +67,17 @@ export function drawPieChart(canvas, items = []) {
     angle += slice;
   }
 
-  // Cut out the center circle to make a clean donut with the category count inside.
+  // Ortası boşaltılarak halka yapılır, içine toplam tutar yazılır
   ctx.beginPath();
-  ctx.arc(cx, cy, radius * 0.56, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius * 0.68, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
 
-  ctx.fillStyle = '#1f2937';
+  ctx.fillStyle = '#14231d';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = 'bold 16px Segoe UI, system-ui, sans-serif';
-  ctx.fillText(`${items.length} categories`, cx, cy);
+  ctx.font = 'bold 17px Plus Jakarta Sans, Segoe UI, sans-serif';
+  ctx.fillText(center, cx, cy);
 }
 
 /** Draws a grouped bar chart comparing monthly income and expense. */
@@ -112,10 +114,10 @@ export function drawBarChart(canvas, months = []) {
     const incH = (m.income / maxVal) * plotH;
     const expH = (m.expense / maxVal) * plotH;
 
-    ctx.fillStyle = '#16a34a';
+    ctx.fillStyle = '#1f9d62';
     ctx.fillRect(center - barW - 2, pad.top + plotH - incH, barW, incH);
 
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = '#e5604d';
     ctx.fillRect(center + 2, pad.top + plotH - expH, barW, expH);
 
     ctx.fillStyle = '#6b7280';
@@ -163,10 +165,17 @@ export function drawLineChart(canvas, months = []) {
     label: shortMonth(m.month),
   }));
 
-  // Draw connecting line
-  ctx.beginPath();
-  points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-  ctx.strokeStyle = '#4f46e5';
+  // Çizginin altını açık tonla doldur
+  traceCurve(ctx, points);
+  ctx.lineTo(points[points.length - 1].x, pad.top + plotH);
+  ctx.lineTo(points[0].x, pad.top + plotH);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(197, 240, 74, 0.28)';
+  ctx.fill();
+
+  // Noktaları birleştiren yumuşak eğri
+  traceCurve(ctx, points);
+  ctx.strokeStyle = '#12372a';
   ctx.lineWidth = 2.5;
   ctx.stroke();
   ctx.lineWidth = 1;
@@ -175,7 +184,7 @@ export function drawLineChart(canvas, months = []) {
   points.forEach((p) => {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#4f46e5';
+    ctx.fillStyle = '#12372a';
     ctx.fill();
 
     ctx.fillStyle = '#6b7280';
@@ -183,6 +192,37 @@ export function drawLineChart(canvas, months = []) {
     ctx.textBaseline = 'top';
     ctx.fillText(p.label, p.x, pad.top + plotH + 8);
   });
+}
+
+/** Noktalardan geçen yumuşak eğriyi çizer (değerlerin dışına taşmaz). */
+function traceCurve(ctx, points) {
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const next = points[i];
+    const midX = (prev.x + next.x) / 2;
+    ctx.bezierCurveTo(midX, prev.y, midX, next.y, next.x, next.y);
+  }
+}
+
+/** Koyu karttaki eksensiz bakiye çizgisi. points: [{ month, value }] */
+export function drawSparkline(canvas, points = []) {
+  const { ctx, width, height } = setupCanvas(canvas);
+  if (points.length < 2) return;
+
+  const values = points.map((p) => p.value);
+  const min = Math.min(...values);
+  const range = Math.max(...values) - min || 1;
+  const coords = values.map((v, i) => ({
+    x: 4 + (i * (width - 8)) / (values.length - 1),
+    y: height - 8 - ((v - min) / range) * (height - 16),
+  }));
+
+  traceCurve(ctx, coords);
+  ctx.strokeStyle = '#c5f04a';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
 }
 
 /** Triggers a browser download of the monthly report as a CSV file (vanilla JS). */

@@ -1,6 +1,6 @@
 /**
- * Dialog for managing categories: default ones are read-only,
- * custom ones can be created, edited and deleted.
+ * Kategori yönetim penceresi: hazır kategoriler değiştirilemez,
+ * kullanıcının kendi kategorileri eklenip düzenlenip silinebilir.
  * Props: open, categories, onRefresh(), onClose()
  */
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import Button from './Button.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-const EMPTY = { name: '', type: 'expense', color: '#6366f1', icon: '🏷️' };
+const EMPTY = { name: '', type: 'expense', color: '#12372a', icon: '🏷️' };
 
 function CategoryManagerModal({ open, categories, onRefresh, onClose }) {
   const toast = useToast();
@@ -44,7 +44,7 @@ function CategoryManagerModal({ open, categories, onRefresh, onClose }) {
       toast.success('Category deleted.');
       onRefresh();
     } catch (err) {
-      toast.error(err.message); // e.g. "category is used by 3 transactions"
+      toast.error(err.message); // örn. "bu kategori 3 işlemde kullanılıyor"
     }
     setDeleteTarget(null);
   };

@@ -1,54 +1,46 @@
 /**
- * Root component: providers + route table.
- * Every page except login/register lives inside the protected AppLayout.
+ * App.jsx – uygulamanın en üst bileşeni.
+ *
+ * Akış: App -> (giriş yapılmadıysa) AuthScreens -> LoginPage veya RegisterPage
+ *           -> (giriş yapıldıysa)   AppLayout   -> menü + üst bar + seçili sayfa
+ *
+ * Sayfa geçişi için ek kütüphane yok: hangi sayfanın gösterileceği useState'te tutulur.
  */
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { ToastProvider } from './context/ToastContext.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import AppLayout from './components/AppLayout.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import RegisterPage from './pages/RegisterPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import TransactionsPage from './pages/TransactionsPage.jsx';
-import BudgetsPage from './pages/BudgetsPage.jsx';
-import GoalsPage from './pages/GoalsPage.jsx';
-import BillsPage from './pages/BillsPage.jsx';
-import ReportsPage from './pages/ReportsPage.jsx';
-import NotificationsPage from './pages/NotificationsPage.jsx';
-import ProfilePage from './pages/ProfilePage.jsx';
-import AdminPage from './pages/AdminPage.jsx';
-import NotFoundPage from './pages/NotFoundPage.jsx';
+import { useState } from 'react'; // ekranda değişen veriyi (state) tutmak için
+import { ToastProvider } from './context/ToastContext.jsx'; // bildirim kutularını tüm uygulamaya sağlar
+import { AuthProvider, useAuth } from './context/AuthContext.jsx'; // giriş yapan kullanıcı bilgisi
+import AppLayout from './components/AppLayout.jsx'; // giriş sonrası iskelet
+import LoginPage from './pages/LoginPage.jsx'; // giriş sayfası
+import RegisterPage from './pages/RegisterPage.jsx'; // kayıt sayfası
 
+// Giriş yapmamış kullanıcının gördüğü iki ekran arasında geçiş yapar
+function AuthScreens() {
+  // authPage: şu an hangi ekran açık ('login' veya 'register'); setAuthPage onu değiştirir
+  const [authPage, setAuthPage] = useState('login');
+
+  // onNavigate prop'u ile alt sayfa "öteki ekrana geç" diyebilir
+  if (authPage === 'register') return <RegisterPage onNavigate={setAuthPage} />;
+  return <LoginPage onNavigate={setAuthPage} />;
+}
+
+// Kullanıcının giriş durumuna göre hangi bölümün gösterileceğine karar verir
+function Screen() {
+  const { user, loading } = useAuth(); // user: giriş yapan kişi (yoksa null)
+
+  if (loading) return <div className="page-loader">Loading...</div>; // oturum kontrol ediliyor
+  if (!user) return <AuthScreens />; // giriş yok: giriş / kayıt ekranları
+  return <AppLayout />; // giriş var: asıl uygulama
+}
+
+// Provider'lar en dışta durur; içlerindeki tüm bileşenler toast ve kullanıcı bilgisine ulaşır
 function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-
-            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/transactions" element={<TransactionsPage />} />
-              <Route path="/budgets" element={<BudgetsPage />} />
-              <Route path="/goals" element={<GoalsPage />} />
-              <Route path="/bills" element={<BillsPage />} />
-              <Route path="/reports" element={<ReportsPage />} />
-              <Route path="/notifications" element={<NotificationsPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route
-                path="/admin"
-                element={<ProtectedRoute roles={['admin', 'moderator']}><AdminPage /></ProtectedRoute>}
-              />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <Screen />
+      </AuthProvider>
+    </ToastProvider>
   );
 }
 
-export default App;
+export default App; // main.jsx bu bileşeni ekrana basar
