@@ -1,17 +1,20 @@
 /**
- * Özet kartlarının içindeki küçük sütun grafik (sadece CSS ile).
- * Props: values (sayı dizisi, en sondaki bu ay)
+ * MiniBars.jsx – özet kartlarının içindeki küçük sütun grafik (sadece CSS).
+ * PROPS: values (sayı dizisi, sonuncusu bu ay)
  */
-function MiniBars({ values }) {
-  // En büyük değer %100 yükseklik olur; 1 ile karşılaştırma sıfıra bölmeyi önler
-  const max = Math.max(1, ...values.map(Math.abs));
+import React from 'react';
+
+const MiniBars = (props) => {
+  // En büyük değer %100 yükseklik olur; 1 eklemek sıfıra bölmeyi önler
+  const maxValue = Math.max(1, ...props.values.map(Math.abs));
+
   return (
     <div className="mini-bars" aria-hidden="true">
-      {values.map((v, i) => (
-        <span key={i} style={{ height: `${(Math.abs(v) / max) * 100}%` }} />
+      {props.values.map((value, index) => (
+        <span key={index} style={{ height: `${(Math.abs(value) / maxValue) * 100}%` }} />
       ))}
     </div>
   );
-}
+};
 
 export default MiniBars;

@@ -1,19 +1,25 @@
 /**
- * Yazılan şifrenin gücünü 4 çubukla gösterir (kayıt ve profil sayfaları).
- * Props: password
+ * PasswordStrength.jsx – yazılan şifrenin gücünü 4 çubukla gösterir.
+ * PROPS: password
  */
-function PasswordStrength({ password }) {
+import React from 'react';
+
+const PasswordStrength = (props) => {
+  const password = props.password;
   if (!password) return null;
 
-  // Sağlanan her kural 1 puan: uzunluk, harf+rakam, büyük+küçük harf, sembol
-  const score = [
-    password.length >= 8,
-    /[A-Za-z]/.test(password) && /\d/.test(password),
-    /[a-z]/.test(password) && /[A-Z]/.test(password),
-    /[^A-Za-z0-9]/.test(password),
-  ].filter(Boolean).length;
+  // Her kural doğruysa 1 puan
+  const rules = [
+    password.length >= 8, // en az 8 karakter
+    /[A-Za-z]/.test(password) && /\d/.test(password), // harf ve rakam
+    /[a-z]/.test(password) && /[A-Z]/.test(password), // küçük ve büyük harf
+    /[^A-Za-z0-9]/.test(password), // sembol
+  ];
+  const score = rules.filter(Boolean).length; // doğru olanların sayısı
 
-  const label = score <= 1 ? 'Weak password' : score === 2 ? 'Fair password' : 'Strong password';
+  let label = 'Strong password';
+  if (score <= 1) label = 'Weak password';
+  else if (score === 2) label = 'Fair password';
 
   return (
     <div aria-live="polite">
@@ -25,6 +31,6 @@ function PasswordStrength({ password }) {
       <small className="strength-text">{label}</small>
     </div>
   );
-}
+};
 
 export default PasswordStrength;

@@ -1,23 +1,27 @@
 /**
- * Genel açılır pencere. Koyu arka plana veya çarpıya tıklanınca kapanır.
- * Props: open, title, onClose, wide, children
+ * Modal.jsx – açılır pencere. Koyu arka plana veya çarpıya tıklanınca kapanır.
+ * PROPS: open, title, onClose, wide, children
  */
+import React from 'react';
 import Icon from './Icon.jsx';
 
-function Modal({ open, title, onClose, wide = false, children }) {
-  if (!open) return null;
+const Modal = (props) => {
+  if (!props.open) return null; // kapalıysa ekrana hiçbir şey çizilmez
+
+  // Pencerenin içine tıklamak arka plandaki "kapat" olayını tetiklemesin
+  const stopHandler = (event) => event.stopPropagation();
+
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      {/* stopPropagation: pencerenin içine tıklamak pencereyi kapatmasın */}
-      <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" onClick={props.onClose}>
+      <div className={`modal ${props.wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" onClick={stopHandler}>
         <div className="modal-head">
-          <h3>{title}</h3>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <h3>{props.title}</h3>
+          <button type="button" className="icon-btn" onClick={props.onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
-        {children}
+        {props.children}
       </div>
     </div>
   );
-}
+};
 
 export default Modal;

@@ -1,19 +1,30 @@
 /**
- * Tek bir kategori bütçesinin kartı: harcama, ilerleme çubuğu ve uyarı durumu.
- * Props: budget, threshold (uyarı yüzdesi), currency, onEdit(budget), onDelete(budget)
+ * BudgetCard.jsx – tek bir kategori bütçesinin kartı.
+ * PROPS: budget, threshold (uyarı yüzdesi), currency, onEdit, onDelete
  */
+import React from 'react';
 import CategoryBadge from './CategoryBadge.jsx';
 import Icon from './Icon.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 
-function BudgetCard({ budget, threshold, currency, onEdit, onDelete }) {
-  const money = (v) => formatCurrency(v, currency);
-  const remaining = budget.amount - budget.spent;
-  const exceeded = budget.percent >= 100;
-  const nearLimit = !exceeded && budget.percent >= threshold;
+const BudgetCard = (props) => {
+  const budget = props.budget;
+  const money = (value) => formatCurrency(value, props.currency);
+  const remaining = budget.amount - budget.spent; // kalan (eksi ise limit aşılmış)
+
   // Üç durum: aşıldı (kırmızı), limite yakın (turuncu), güvenli (yeşil)
-  const status = exceeded ? ['pill-danger', 'Exceeded'] : nearLimit ? ['pill-warning', 'Near limit'] : ['pill-success', 'Safe'];
+  const isExceeded = budget.percent >= 100;
+  const isNearLimit = !isExceeded && budget.percent >= props.threshold;
+  let statusClass = 'pill-success';
+  let statusText = 'Safe';
+  if (isExceeded) {
+    statusClass = 'pill-danger';
+    statusText = 'Exceeded';
+  } else if (isNearLimit) {
+    statusClass = 'pill-warning';
+    statusText = 'Near limit';
+  }
 
   return (
     <article className="card budget-card">
@@ -28,7 +39,7 @@ function BudgetCard({ budget, threshold, currency, onEdit, onDelete }) {
             </small>
           </div>
         </div>
-        <span className={`pill ${status[0]}`}>{status[1]}</span>
+        <span className={`pill ${statusClass}`}>{statusText}</span>
       </div>
 
       <div className="budget-amounts">
@@ -42,26 +53,27 @@ function BudgetCard({ budget, threshold, currency, onEdit, onDelete }) {
         </div>
       </div>
 
-      <ProgressBar percent={budget.percent} threshold={threshold} />
+      <ProgressBar percent={budget.percent} threshold={props.threshold} />
 
-      {(exceeded || nearLimit) && (
-        <div className={`budget-alert ${status[0]}`}>
+      {/* Uyarı sadece limite yakın veya aşılmışsa görünür */}
+      {(isExceeded || isNearLimit) && (
+        <div className={`budget-alert ${statusClass}`}>
           <Icon name="warning" size={15} />{' '}
-          {exceeded ? `You are ${money(Math.abs(remaining))} over this limit.` : `Only ${money(remaining)} left (warning at ${threshold}%).`}
+          {isExceeded ? `You are ${money(-remaining)} over this limit.` : `Only ${money(remaining)} left (warning at ${props.threshold}%).`}
         </div>
       )}
 
       <div className="budget-meta">
-        <span className={exceeded ? 'text-danger' : ''}>
-          {exceeded ? `${money(Math.abs(remaining))} over` : `Remaining ${money(remaining)}`}
+        <span className={isExceeded ? 'text-danger' : ''}>
+          {isExceeded ? `${money(-remaining)} over` : `Remaining ${money(remaining)}`}
         </span>
         <div className="budget-actions">
-          <button className="icon-btn" title="Edit" aria-label="Edit budget" onClick={() => onEdit(budget)}><Icon name="edit" size={16} /></button>
-          <button className="icon-btn danger" title="Delete" aria-label="Delete budget" onClick={() => onDelete(budget)}><Icon name="trash" size={16} /></button>
+          <button className="icon-btn" title="Edit" aria-label="Edit budget" onClick={() => props.onEdit(budget)}><Icon name="edit" size={16} /></button>
+          <button className="icon-btn danger" title="Delete" aria-label="Delete budget" onClick={() => props.onDelete(budget)}><Icon name="trash" size={16} /></button>
         </div>
       </div>
     </article>
   );
-}
+};
 
 export default BudgetCard;

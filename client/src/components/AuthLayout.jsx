@@ -1,18 +1,19 @@
 /**
- * Giriş ve kayıt sayfalarının ortak iskeleti: solda tanıtım paneli, sağda form.
- * Props: title, subtitle, children
+ * AuthLayout.jsx – giriş ve kayıt sayfalarının ortak iskeleti: solda tanıtım, sağda form.
+ * PROPS: title, subtitle, children (etiketlerin arasına yazılan içerik)
  */
+import React from 'react';
 import AuthPreviewCard from './AuthPreviewCard.jsx';
 import Icon from './Icon.jsx';
 
-// Tanıtım panelindeki maddeler: [ikon, metin]
+// Tanıtım panelindeki maddeler
 const FEATURES = [
-  ['up', 'Track income and spending in one place'],
-  ['bills', 'Never miss a bill with due-date reminders'],
-  ['goals', 'Reach your goals with a monthly savings plan'],
+  { icon: 'up', text: 'Track income and spending in one place' },
+  { icon: 'bills', text: 'Never miss a bill with due-date reminders' },
+  { icon: 'goals', text: 'Reach your goals with a monthly savings plan' },
 ];
 
-function AuthLayout({ title, subtitle, children }) {
+const AuthLayout = (props) => {
   return (
     <div className="auth-page">
       <section className="auth-brand">
@@ -22,8 +23,12 @@ function AuthLayout({ title, subtitle, children }) {
         <h2>Your money, <em>clearly</em> tracked.</h2>
         <p>See every bill, budget and goal in one calm place.</p>
         <ul className="auth-features">
-          {FEATURES.map(([icon, text]) => (
-            <li key={icon}><span><Icon name={icon} /></span>{text}</li>
+          {/* map: her madde için bir <li> */}
+          {FEATURES.map((feature) => (
+            <li key={feature.icon}>
+              <span><Icon name={feature.icon} /></span>
+              {feature.text}
+            </li>
           ))}
         </ul>
         <AuthPreviewCard />
@@ -32,13 +37,13 @@ function AuthLayout({ title, subtitle, children }) {
 
       <div className="auth-side">
         <main className="auth-card">
-          <h1>{title}</h1>
-          <p className="text-muted">{subtitle}</p>
-          {children}
+          <h1>{props.title}</h1>
+          <p className="text-muted">{props.subtitle}</p>
+          {props.children}
         </main>
       </div>
     </div>
   );
-}
+};
 
 export default AuthLayout;

@@ -1,11 +1,11 @@
 /**
- * Admin ve Moderatör paneli:
- *  - Overview: platform istatistikleri ve aylık işlem hacmi
- *  - Users: aktif/pasif yapma (admin + moderatör), rol değiştirme ve silme (sadece admin)
- *  - Settings: genel sistem ayarları (sadece admin)
- *  - Activity Log: sistemde yapılan işlemlerin kaydı
+ * AdminPage.jsx – Admin ve Moderatör paneli (rol bazlı yetki).
+ *  - Overview : istatistikler
+ *  - Users    : aktif/pasif yapma (admin + moderatör), rol değiştirme ve silme (sadece admin)
+ *  - Settings : sistem ayarları (sadece admin)
+ *  - Activity Log : yapılan işlemlerin kaydı
  */
-import { useCallback, useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import StatCard from '../components/StatCard.jsx';
@@ -14,80 +14,97 @@ import AdminSettingsForm from '../components/AdminSettingsForm.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-function AdminPage() {
+const AdminPage = () => {
   const { user } = useAuth();
   const toast = useToast();
-  // Moderatör ile admin yetkileri bu değişkene göre ayrılır
-  const isAdmin = user.role === 'admin';
+  const isAdmin = user.role === 'admin'; // admin ile moderatör yetkisi buradan ayrılır
 
-  const [tab, setTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('overview');
   const [analytics, setAnalytics] = useState(null);
   const [users, setUsers] = useState([]);
   const [logs, setLogs] = useState([]);
   const [settings, setSettings] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingUser, setDeletingUser] = useState(null);
 
-  // Tüm panel verileri tek seferde yüklenir; ayarlar sadece admin için istenir
-  const loadAll = useCallback(() => {
-    const reqs = [api.get('/admin/analytics'), api.get('/admin/users'), api.get('/admin/logs')];
-    if (isAdmin) reqs.push(api.get('/admin/settings'));
+  // ---------- VERİLERİ GETİR (GET) ----------
+  const loadAll = () => {
+    api
+      .get('/admin/analytics')
+      .then((data) => setAnalytics(data))
+      .catch((error) => toast.error(error.message));
 
-    Promise.all(reqs)
-      .then(([aData, uData, lData, sData]) => {
-        setAnalytics(aData);
-        setUsers(uData.users);
-        setLogs(lData.logs);
-        if (sData) setSettings(sData.settings);
+    api
+      .get('/admin/users')
+      .then((data) => setUsers(data.users))
+      .catch((error) => toast.error(error.message));
+
+    api
+      .get('/admin/logs')
+      .then((data) => setLogs(data.logs))
+      .catch((error) => toast.error(error.message));
+
+    // Ayarları sadece admin isteyebilir
+    if (isAdmin) {
+      api
+        .get('/admin/settings')
+        .then((data) => setSettings(data.settings))
+        .catch((error) => toast.error(error.message));
+    }
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  // ---------- AKTİF / PASİF YAP (PATCH) ----------
+  const toggleStatusHandler = (target) => {
+    api
+      .patch(`/admin/users/${target.id}/status`, { is_active: !target.is_active })
+      .then(() => {
+        toast.success(`${target.name} is now ${target.is_active ? 'inactive' : 'active'}.`);
+        loadAll();
       })
-      .catch((err) => toast.error(err.message));
-  }, [isAdmin, toast]);
-
-  useEffect(loadAll, [loadAll]);
-
-  const toggleStatus = async (target) => {
-    try {
-      await api.patch(`/admin/users/${target.id}/status`, { is_active: !target.is_active });
-      toast.success(`${target.name} is now ${target.is_active ? 'inactive' : 'active'}.`);
-      loadAll();
-    } catch (err) {
-      toast.error(err.message);
-    }
+      .catch((error) => toast.error(error.message));
   };
 
-  const changeRole = async (target, role) => {
-    try {
-      await api.patch(`/admin/users/${target.id}/role`, { role });
-      toast.success(`Updated ${target.name}'s role to ${role}.`);
-      loadAll();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // ---------- ROL DEĞİŞTİR (PATCH) ----------
+  const changeRoleHandler = (target, role) => {
+    api
+      .patch(`/admin/users/${target.id}/role`, { role })
+      .then(() => {
+        toast.success(`Updated ${target.name}'s role to ${role}.`);
+        loadAll();
+      })
+      .catch((error) => toast.error(error.message));
   };
 
-  const confirmDelete = async () => {
-    try {
-      await api.delete(`/admin/users/${deleteTarget.id}`);
-      toast.success(`Deleted ${deleteTarget.email}.`);
-      loadAll();
-    } catch (err) {
-      toast.error(err.message);
-    }
-    setDeleteTarget(null);
+  // ---------- KULLANICI SİL (DELETE) ----------
+  const deleteUserHandler = () => {
+    api
+      .delete(`/admin/users/${deletingUser.id}`)
+      .then(() => {
+        toast.success(`Deleted ${deletingUser.email}.`);
+        loadAll();
+      })
+      .catch((error) => toast.error(error.message))
+      .finally(() => setDeletingUser(null));
   };
 
-  const saveSettings = async (payload) => {
-    try {
-      const res = await api.put('/admin/settings', payload);
-      setSettings(res.settings);
-      toast.success('System settings saved.');
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // ---------- AYARLARI KAYDET (PUT) ----------
+  const saveSettingsHandler = (settingData) => {
+    return api
+      .put('/admin/settings', settingData)
+      .then((data) => {
+        setSettings(data.settings);
+        toast.success('System settings saved.');
+      })
+      .catch((error) => toast.error(error.message));
   };
 
   if (!analytics) return <p className="text-muted">Loading...</p>;
 
-  const tabs = isAdmin ? ['overview', 'users', 'settings', 'logs'] : ['overview', 'users', 'logs'];
+  const stats = analytics.stats;
+  const tabClass = (tab) => `tab-btn ${activeTab === tab ? 'active' : ''}`;
 
   return (
     <div className="stack">
@@ -101,20 +118,19 @@ function AdminPage() {
       </div>
 
       <div className="period-tabs">
-        {tabs.map((key) => (
-          <button key={key} className={`tab-btn ${tab === key ? 'active' : ''}`} onClick={() => setTab(key)}>
-            {key === 'logs' ? 'Activity Log' : key[0].toUpperCase() + key.slice(1)}
-          </button>
-        ))}
+        <button className={tabClass('overview')} onClick={() => setActiveTab('overview')}>Overview</button>
+        <button className={tabClass('users')} onClick={() => setActiveTab('users')}>Users</button>
+        {isAdmin && <button className={tabClass('settings')} onClick={() => setActiveTab('settings')}>Settings</button>}
+        <button className={tabClass('logs')} onClick={() => setActiveTab('logs')}>Activity Log</button>
       </div>
 
-      {tab === 'overview' && (
+      {activeTab === 'overview' && (
         <>
           <section className="stat-grid">
-            <StatCard title="Total Users" value={analytics.stats.totalUsers} subtitle={`${analytics.stats.activeUsers} active`} icon="users" />
-            <StatCard title="Transactions" value={analytics.stats.totalTransactions} subtitle="Across all users" icon="activity" variant="success" />
-            <StatCard title="Budgets & Goals" value={`${analytics.stats.totalBudgets} / ${analytics.stats.totalGoals}`} subtitle="Active tracking" icon="goals" />
-            <StatCard title="Server Uptime" value={`${Math.floor(analytics.stats.uptimeSeconds / 60)}m`} subtitle={`${analytics.stats.totalBills} bills`} icon="shield" variant="warning" />
+            <StatCard title="Total Users" value={stats.totalUsers} subtitle={`${stats.activeUsers} active`} icon="users" />
+            <StatCard title="Transactions" value={stats.totalTransactions} subtitle="Across all users" icon="activity" variant="success" />
+            <StatCard title="Budgets & Goals" value={`${stats.totalBudgets} / ${stats.totalGoals}`} subtitle="Active tracking" icon="goals" />
+            <StatCard title="Server Uptime" value={`${Math.floor(stats.uptimeSeconds / 60)}m`} subtitle={`${stats.totalBills} bills`} icon="shield" variant="warning" />
           </section>
 
           <div className="card table-card">
@@ -124,11 +140,11 @@ function AdminPage() {
                   <tr><th>Month</th><th className="text-right">Transactions</th><th className="text-right">Total Volume</th></tr>
                 </thead>
                 <tbody>
-                  {analytics.monthlyTrend.map((m) => (
-                    <tr key={m.month}>
-                      <td><strong>{m.month}</strong></td>
-                      <td className="text-right">{m.txCount}</td>
-                      <td className="text-right">{m.totalVolume.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                  {analytics.monthlyTrend.map((row) => (
+                    <tr key={row.month}>
+                      <td><strong>{row.month}</strong></td>
+                      <td className="text-right">{row.txCount}</td>
+                      <td className="text-right">{row.totalVolume.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -138,7 +154,7 @@ function AdminPage() {
         </>
       )}
 
-      {tab === 'users' && (
+      {activeTab === 'users' && (
         <div className="card table-card">
           <div className="table-scroll">
             <table className="data-table">
@@ -146,41 +162,41 @@ function AdminPage() {
                 <tr><th>User</th><th>Role</th><th>Status</th><th className="text-right">Transactions</th><th className="text-right">Actions</th></tr>
               </thead>
               <tbody>
-                {users.map((u) => {
-                  const isSelf = u.id === user.id;
-                  const canToggle = !isSelf && (isAdmin || u.role === 'user');
+                {users.map((member) => {
+                  const isSelf = member.id === user.id; // kendi hesabını değiştiremez
+                  const canToggle = !isSelf && (isAdmin || member.role === 'user');
                   return (
-                    <tr key={u.id}>
+                    <tr key={member.id}>
                       <td>
-                        <strong>{u.name}</strong>
+                        <strong>{member.name}</strong>
                         <br />
-                        <small className="text-muted">{u.email}</small>
+                        <small className="text-muted">{member.email}</small>
                       </td>
                       <td>
                         {isAdmin && !isSelf ? (
-                          <select className="inline-select" value={u.role} onChange={(e) => changeRole(u, e.target.value)}>
+                          <select className="inline-select" value={member.role} onChange={(event) => changeRoleHandler(member, event.target.value)}>
                             <option value="user">user</option>
                             <option value="moderator">moderator</option>
                             <option value="admin">admin</option>
                           </select>
                         ) : (
-                          <span className={`role-badge role-${u.role}`}>{u.role}</span>
+                          <span className={`role-badge role-${member.role}`}>{member.role}</span>
                         )}
                       </td>
                       <td>
-                        <span className={`pill ${u.is_active ? 'pill-success' : 'pill-danger'}`}>
-                          {u.is_active ? 'Active' : 'Inactive'}
+                        <span className={`pill ${member.is_active ? 'pill-success' : 'pill-danger'}`}>
+                          {member.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="text-right">{u.transaction_count}</td>
+                      <td className="text-right">{member.transaction_count}</td>
                       <td className="text-right nowrap">
                         {canToggle && (
-                          <Button variant="secondary" className="btn-sm" onClick={() => toggleStatus(u)}>
-                            {u.is_active ? 'Deactivate' : 'Activate'}
+                          <Button variant="secondary" className="btn-sm" onClick={() => toggleStatusHandler(member)}>
+                            {member.is_active ? 'Deactivate' : 'Activate'}
                           </Button>
                         )}{' '}
                         {isAdmin && !isSelf && (
-                          <Button variant="danger" className="btn-sm" onClick={() => setDeleteTarget(u)}>Delete</Button>
+                          <Button variant="danger" className="btn-sm" onClick={() => setDeletingUser(member)}>Delete</Button>
                         )}
                       </td>
                     </tr>
@@ -192,9 +208,9 @@ function AdminPage() {
         </div>
       )}
 
-      {tab === 'settings' && isAdmin && <AdminSettingsForm settings={settings} onSave={saveSettings} />}
+      {activeTab === 'settings' && isAdmin && <AdminSettingsForm settings={settings} onSave={saveSettingsHandler} />}
 
-      {tab === 'logs' && (
+      {activeTab === 'logs' && (
         <div className="card table-card">
           <div className="table-scroll">
             <table className="data-table">
@@ -202,12 +218,12 @@ function AdminPage() {
                 <tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
               </thead>
               <tbody>
-                {logs.map((l) => (
-                  <tr key={l.id}>
-                    <td className="nowrap"><small className="text-muted">{l.created_at}</small></td>
-                    <td>{l.user_email || 'system'}</td>
-                    <td><span className="pill pill-neutral">{l.action}</span></td>
-                    <td>{l.details || '—'}</td>
+                {logs.map((log) => (
+                  <tr key={log.id}>
+                    <td className="nowrap"><small className="text-muted">{log.created_at}</small></td>
+                    <td>{log.user_email || 'system'}</td>
+                    <td><span className="pill pill-neutral">{log.action}</span></td>
+                    <td>{log.details || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -217,16 +233,16 @@ function AdminPage() {
       )}
 
       <ConfirmModal
-        open={Boolean(deleteTarget)}
+        open={Boolean(deletingUser)}
         danger
         title="Delete user?"
-        message={`Permanently delete "${deleteTarget?.email}" and all of their financial data?`}
+        message={`Permanently delete "${deletingUser ? deletingUser.email : ''}" and all of their financial data?`}
         confirmText="Delete"
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteUserHandler}
+        onCancel={() => setDeletingUser(null)}
       />
     </div>
   );
-}
+};
 
 export default AdminPage;

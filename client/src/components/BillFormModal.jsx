@@ -1,75 +1,77 @@
 /**
- * Add / edit bill dialog.
- * Props: open, initialData (null when creating), categories (expense categories), onSave(payload), onClose()
+ * BillFormModal.jsx – fatura ekleme / düzenleme penceresi.
+ * PROPS: open, initialData (yeni kayıtta null), categories, onSave(bilgi) (Promise döner), onClose()
  */
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import FormInput from './FormInput.jsx';
 
-const today = () => new Date().toLocaleDateString('en-CA');
-const EMPTY = { title: '', amount: '', due_date: '', recurrence: 'monthly', category_id: '' };
+const getToday = () => new Date().toLocaleDateString('en-CA'); // YYYY-AA-GG
 
-function BillFormModal({ open, initialData, categories, onSave, onClose }) {
-  const [form, setForm] = useState(EMPTY);
+const BillFormModal = (props) => {
+  const [enteredTitle, setEnteredTitle] = useState('');
+  const [enteredAmount, setEnteredAmount] = useState('');
+  const [enteredDueDate, setEnteredDueDate] = useState('');
+  const [enteredRecurrence, setEnteredRecurrence] = useState('monthly'); // tekrar sıklığı
+  const [enteredCategory, setEnteredCategory] = useState('');
   const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Pencere her açıldığında form doldurulur
   useEffect(() => {
-    if (!open) return;
-    setForm(
-      initialData
-        ? {
-            title: initialData.title,
-            amount: String(initialData.amount),
-            due_date: initialData.due_date,
-            recurrence: initialData.recurrence,
-            category_id: initialData.category_id ? String(initialData.category_id) : '',
-          }
-        : { ...EMPTY, due_date: today() }
-    );
+    if (!props.open) return;
+    const data = props.initialData;
+    setEnteredTitle(data ? data.title : '');
+    setEnteredAmount(data ? String(data.amount) : '');
+    setEnteredDueDate(data ? data.due_date : getToday());
+    setEnteredRecurrence(data ? data.recurrence : 'monthly');
+    setEnteredCategory(data && data.category_id ? String(data.category_id) : '');
     setErrors({});
-  }, [open, initialData]);
+  }, [props.open, props.initialData]);
 
-  const set = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: null }));
-  };
+  const titleChangeHandler = (event) => setEnteredTitle(event.target.value);
+  const amountChangeHandler = (event) => setEnteredAmount(event.target.value);
+  const dueDateChangeHandler = (event) => setEnteredDueDate(event.target.value);
+  const recurrenceChangeHandler = (event) => setEnteredRecurrence(event.target.value);
+  const categoryChangeHandler = (event) => setEnteredCategory(event.target.value);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const next = {};
-    if (form.title.trim().length < 2) next.title = 'Title must be at least 2 characters';
-    if (!(Number(form.amount) > 0)) next.amount = 'Amount must be greater than 0';
-    if (!form.due_date) next.due_date = 'Please choose a due date';
-    setErrors(next);
-    if (Object.keys(next).length) return;
+  const submitHandler = (event) => {
+    event.preventDefault();
 
-    setSaving(true);
-    await onSave({
-      title: form.title.trim(),
-      amount: Number(form.amount),
-      due_date: form.due_date,
-      recurrence: form.recurrence,
-      category_id: form.category_id ? Number(form.category_id) : null,
-    });
-    setSaving(false);
+    const newErrors = {};
+    if (enteredTitle.trim().length < 2) newErrors.title = 'Title must be at least 2 characters';
+    if (!(Number(enteredAmount) > 0)) newErrors.amount = 'Amount must be greater than 0';
+    if (!enteredDueDate) newErrors.dueDate = 'Please choose a due date';
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    const billData = {
+      title: enteredTitle.trim(),
+      amount: Number(enteredAmount),
+      due_date: enteredDueDate,
+      recurrence: enteredRecurrence,
+      category_id: enteredCategory ? Number(enteredCategory) : null,
+    };
+
+    setIsSaving(true);
+    props.onSave(billData).finally(() => setIsSaving(false));
   };
 
   return (
-    <Modal open={open} title={initialData ? 'Edit Bill' : 'New Bill'} onClose={onClose}>
-      <form onSubmit={handleSubmit} noValidate>
-        <FormInput label="Bill Title" name="title" maxLength={60} placeholder="e.g. Electricity bill" value={form.title} onChange={(e) => set('title', e.target.value)} error={errors.title} autoFocus />
+    <Modal open={props.open} title={props.initialData ? 'Edit Bill' : 'New Bill'} onClose={props.onClose}>
+      <form onSubmit={submitHandler} noValidate>
+        <FormInput label="Bill Title" name="title" maxLength={60} placeholder="e.g. Electricity bill" value={enteredTitle} onChange={titleChangeHandler} error={errors.title} autoFocus />
 
         <div className="form-row">
-          <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={form.amount} onChange={(e) => set('amount', e.target.value)} error={errors.amount} />
-          <FormInput label="Due Date" name="due_date" type="date" value={form.due_date} onChange={(e) => set('due_date', e.target.value)} error={errors.due_date} />
+          <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={enteredAmount} onChange={amountChangeHandler} error={errors.amount} />
+          <FormInput label="Due Date" name="due_date" type="date" value={enteredDueDate} onChange={dueDateChangeHandler} error={errors.dueDate} />
         </div>
 
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="bill-recurrence">Recurrence</label>
-            <select id="bill-recurrence" value={form.recurrence} onChange={(e) => set('recurrence', e.target.value)}>
+            <select id="bill-recurrence" value={enteredRecurrence} onChange={recurrenceChangeHandler}>
               <option value="none">One-time</option>
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
@@ -77,22 +79,22 @@ function BillFormModal({ open, initialData, categories, onSave, onClose }) {
           </div>
           <div className="form-group">
             <label htmlFor="bill-category">Category (optional)</label>
-            <select id="bill-category" value={form.category_id} onChange={(e) => set('category_id', e.target.value)}>
+            <select id="bill-category" value={enteredCategory} onChange={categoryChangeHandler}>
               <option value="">Default (Bills &amp; Utilities)</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+              {props.categories.map((category) => (
+                <option key={category.id} value={category.id}>{category.icon} {category.name}</option>
               ))}
             </select>
           </div>
         </div>
 
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={saving}>{initialData ? 'Save' : 'Create'}</Button>
+          <Button type="button" variant="secondary" onClick={props.onClose}>Cancel</Button>
+          <Button type="submit" loading={isSaving}>{props.initialData ? 'Save' : 'Create'}</Button>
         </div>
       </form>
     </Modal>
   );
-}
+};
 
 export default BillFormModal;

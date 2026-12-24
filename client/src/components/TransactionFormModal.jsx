@@ -1,57 +1,81 @@
 /**
- * İşlem ekleme / düzenleme penceresi.
- * Props: open, initialData (null when adding), categories, onSave(payload), onClose()
+ * TransactionFormModal.jsx – işlem ekleme / düzenleme penceresi.
+ * PROPS: open, initialData (yeni kayıtta null), categories, onSave(bilgi) (Promise döner), onClose()
  */
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import FormInput from './FormInput.jsx';
 
-const EMPTY = { type: 'expense', category_id: '', amount: '', date: '', description: '' };
-const today = () => new Date().toLocaleDateString('en-CA'); // yerel saatle YYYY-AA-GG
+// Bugünün tarihi, yerel saatle YYYY-AA-GG biçiminde
+const getToday = () => new Date().toLocaleDateString('en-CA');
 
-function TransactionFormModal({ open, initialData, categories, onSave, onClose }) {
-  const [form, setForm] = useState(EMPTY);
+const TransactionFormModal = (props) => {
+  const [enteredType, setEnteredType] = useState('expense'); // gider mi gelir mi
+  const [enteredCategory, setEnteredCategory] = useState('');
+  const [enteredAmount, setEnteredAmount] = useState('');
+  const [enteredDate, setEnteredDate] = useState('');
+  const [enteredDescription, setEnteredDescription] = useState('');
   const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Pencere her açıldığında form doldurulur
   useEffect(() => {
-    if (!open) return;
-    setForm(initialData ? { ...initialData, category_id: String(initialData.category_id), amount: String(initialData.amount) } : { ...EMPTY, date: today() });
+    if (!props.open) return;
+    const data = props.initialData; // düzenlemede eski kayıt, yenide null
+    setEnteredType(data ? data.type : 'expense');
+    setEnteredCategory(data ? String(data.category_id) : '');
+    setEnteredAmount(data ? String(data.amount) : '');
+    setEnteredDate(data ? data.date : getToday());
+    setEnteredDescription(data ? data.description : '');
     setErrors({});
-  }, [open, initialData]);
+  }, [props.open, props.initialData]);
 
-  const set = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: null }));
+  // Gelir / gider değişince seçili kategori sıfırlanır
+  const typeChangeHandler = (type) => {
+    setEnteredType(type);
+    setEnteredCategory('');
+  };
+  const categoryChangeHandler = (event) => setEnteredCategory(event.target.value);
+  const amountChangeHandler = (event) => setEnteredAmount(event.target.value);
+  const dateChangeHandler = (event) => setEnteredDate(event.target.value);
+  const descriptionChangeHandler = (event) => setEnteredDescription(event.target.value);
+
+  const submitHandler = (event) => {
+    event.preventDefault();
+
+    const newErrors = {};
+    if (!(Number(enteredAmount) > 0)) newErrors.amount = 'Amount must be greater than 0';
+    if (!enteredCategory) newErrors.category = 'Please select a category';
+    if (!enteredDate) newErrors.date = 'Please choose a date';
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    const transactionData = {
+      type: enteredType,
+      category_id: Number(enteredCategory),
+      amount: Number(enteredAmount),
+      date: enteredDate,
+      description: enteredDescription,
+    };
+
+    setIsSaving(true);
+    props.onSave(transactionData).finally(() => setIsSaving(false));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const next = {};
-    if (!(Number(form.amount) > 0)) next.amount = 'Amount must be greater than 0';
-    if (!form.category_id) next.category_id = 'Please select a category';
-    if (!form.date) next.date = 'Please choose a date';
-    setErrors(next);
-    if (Object.keys(next).length) return;
-
-    setSaving(true);
-    await onSave({ ...form, category_id: Number(form.category_id), amount: Number(form.amount) });
-    setSaving(false);
-  };
+  // Sadece seçili türe ait kategoriler gösterilir
+  const categoryOptions = props.categories.filter((category) => category.type === enteredType);
 
   return (
-    <Modal open={open} wide title={initialData ? 'Edit Transaction' : 'New Transaction'} onClose={onClose}>
-      <form onSubmit={handleSubmit} noValidate>
-        {/* Gelir / gider seçimi: değişince kategori de sıfırlanır */}
+    <Modal open={props.open} wide title={props.initialData ? 'Edit Transaction' : 'New Transaction'} onClose={props.onClose}>
+      <form onSubmit={submitHandler} noValidate>
         <div className="type-toggle">
           {['expense', 'income'].map((type) => (
             <button
               key={type}
               type="button"
-              className={form.type === type ? `type-btn active-${type}` : 'type-btn'}
-              onClick={() => setForm((f) => ({ ...f, type, category_id: '' }))}
+              className={enteredType === type ? `type-btn active-${type}` : 'type-btn'}
+              onClick={() => typeChangeHandler(type)}
             >
               {type === 'expense' ? 'Expense' : 'Income'}
             </button>
@@ -59,28 +83,30 @@ function TransactionFormModal({ open, initialData, categories, onSave, onClose }
         </div>
 
         <div className="form-row">
-          <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={form.amount} onChange={(e) => set('amount', e.target.value)} error={errors.amount} autoFocus />
-          <FormInput label="Date" name="date" type="date" value={form.date} onChange={(e) => set('date', e.target.value)} error={errors.date} />
+          <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={enteredAmount} onChange={amountChangeHandler} error={errors.amount} autoFocus />
+          <FormInput label="Date" name="date" type="date" value={enteredDate} onChange={dateChangeHandler} error={errors.date} />
         </div>
 
-        <div className={`form-group ${errors.category_id ? 'has-error' : ''}`}>
+        <div className={`form-group ${errors.category ? 'has-error' : ''}`}>
           <label htmlFor="category_id">Category</label>
-          <select id="category_id" value={form.category_id} onChange={(e) => set('category_id', e.target.value)}>
+          <select id="category_id" value={enteredCategory} onChange={categoryChangeHandler}>
             <option value="">Select a category</option>
-            {categories.filter((c) => c.type === form.type).map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+            {categoryOptions.map((category) => (
+              <option key={category.id} value={category.id}>{category.icon} {category.name}</option>
+            ))}
           </select>
-          {errors.category_id && <small className="form-error">{errors.category_id}</small>}
+          {errors.category && <small className="form-error">{errors.category}</small>}
         </div>
 
-        <FormInput label="Description" name="description" maxLength={200} placeholder="e.g. Weekly groceries" value={form.description} onChange={(e) => set('description', e.target.value)} />
+        <FormInput label="Description" name="description" maxLength={200} placeholder="e.g. Weekly groceries" value={enteredDescription} onChange={descriptionChangeHandler} />
 
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={saving}>{initialData ? 'Save' : 'Create'}</Button>
+          <Button type="button" variant="secondary" onClick={props.onClose}>Cancel</Button>
+          <Button type="submit" loading={isSaving}>{props.initialData ? 'Save' : 'Create'}</Button>
         </div>
       </form>
     </Modal>
   );
-}
+};
 
 export default TransactionFormModal;

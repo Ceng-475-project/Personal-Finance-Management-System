@@ -1,51 +1,52 @@
 /**
- * Koyu yeşil "Total balance" kartı: toplam bakiye ve son 6/12 ayın bakiye grafiği.
- * Props: balance, monthlyNet, months (aylık rapor dizisi), currency
+ * BalanceCard.jsx – koyu yeşil "Total balance" kartı ve son 6/12 ayın bakiye grafiği.
+ * PROPS: balance, monthlyNet, months (aylık rapor dizisi), currency
  */
-import { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import ChartCanvas from './ChartCanvas.jsx';
 import Money from './Money.jsx';
 import { drawSparkline } from '../utils/canvasCharts.js';
 import { formatCurrency } from '../utils/formatters.js';
 
-function BalanceCard({ balance, monthlyNet, months, currency }) {
+const BalanceCard = (props) => {
   const [range, setRange] = useState(6); // grafikte gösterilen ay sayısı
 
-  // Ay sonu bakiyeleri: bugünkü bakiyeden geriye doğru her ayın net tutarı çıkarılır
-  const points = useMemo(() => {
-    let running = balance;
-    const result = [];
-    for (let i = months.length - 1; i >= 0; i--) {
-      result.unshift({ month: months[i].month, value: running });
-      running -= months[i].net;
-    }
-    return result.slice(-range);
-  }, [balance, months, range]);
+  // Ay sonu bakiyeleri: bugünkü bakiyeden geriye gidilir, her ayın net tutarı çıkarılır
+  let runningBalance = props.balance;
+  const allPoints = [];
+  for (let i = props.months.length - 1; i >= 0; i--) {
+    allPoints.unshift({ month: props.months[i].month, value: runningBalance }); // başa ekle
+    runningBalance -= props.months[i].net;
+  }
+  const points = allPoints.slice(-range); // sadece son 6 veya 12 ay
+
+  // '2026-12' -> 'Dec'
+  const monthName = (month) => new Date(`${month}-01T00:00`).toLocaleDateString('en-US', { month: 'short' });
 
   return (
     <article className="hero-card">
       <div className="card-header">
         <strong>Total balance</strong>
         <div className="period-tabs">
-          {[6, 12].map((n) => (
-            <button key={n} className={`tab-btn ${range === n ? 'active' : ''}`} onClick={() => setRange(n)}>
-              {n}M
+          {[6, 12].map((count) => (
+            <button key={count} className={`tab-btn ${range === count ? 'active' : ''}`} onClick={() => setRange(count)}>
+              {count}M
             </button>
           ))}
         </div>
       </div>
-      <div className="stat-value"><Money value={formatCurrency(balance, currency)} /></div>
+      <div className="stat-value"><Money value={formatCurrency(props.balance, props.currency)} /></div>
       <span className="hero-change">
-        {monthlyNet >= 0 ? '+' : ''}{formatCurrency(monthlyNet, currency)} this month
+        {props.monthlyNet >= 0 ? '+' : ''}{formatCurrency(props.monthlyNet, props.currency)} this month
       </span>
       <ChartCanvas draw={drawSparkline} data={points} height={96} />
       <div className="hero-axis">
-        {points.map((p) => (
-          <span key={p.month}>{new Date(`${p.month}-01T00:00`).toLocaleDateString('en-US', { month: 'short' })}</span>
+        {points.map((point) => (
+          <span key={point.month}>{monthName(point.month)}</span>
         ))}
       </div>
     </article>
   );
-}
+};
 
 export default BalanceCard;

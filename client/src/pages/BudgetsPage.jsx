@@ -1,8 +1,12 @@
 /**
- * Bütçe sayfası: özet kartları, aylık/yıllık filtre, bütçe kartları,
- * ekle/düzenle penceresi ve silme onayı.
+ * BudgetsPage.jsx – bütçe sayfası.
+ *
+ *  Listele  : GET    /budgets
+ *  Ekle     : POST   /budgets
+ *  Güncelle : PUT    /budgets/:id
+ *  Sil      : DELETE /budgets/:id
  */
-import { useCallback, useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import Icon from '../components/Icon.jsx';
@@ -19,91 +23,103 @@ import { formatCurrency } from '../utils/formatters.js';
  * o yılın toplam harcamasıyla karşılaştırılır. Aynı kategoride ayrıca yıllık bütçe
  * varsa aylık olan eklenmez (iki kez sayılmasın).
  */
-function toYearlyView(budgets) {
-  const yearly = budgets.filter((b) => b.period === 'yearly');
-  const covered = new Set(yearly.map((b) => b.category_id));
-  const fromMonthly = budgets
-    .filter((b) => b.period === 'monthly' && !covered.has(b.category_id))
-    .map((b) => ({
-      ...b,
-      period: 'yearly',
-      amount: b.amount * 12,
-      spent: b.year_spent,
-      percent: Math.round((b.year_spent / (b.amount * 12)) * 100),
-      monthlyAmount: b.amount, // kartta "× 12" bilgisini göstermek için
-      source: b, // veritabanındaki asıl aylık bütçe
-    }));
-  return [...yearly, ...fromMonthly];
-}
+const toYearlyView = (budgets) => {
+  const yearly = budgets.filter((budget) => budget.period === 'yearly');
+  const coveredIds = yearly.map((budget) => budget.category_id); // yıllık bütçesi olan kategoriler
 
-function BudgetsPage() {
+  const fromMonthly = budgets
+    .filter((budget) => budget.period === 'monthly' && !coveredIds.includes(budget.category_id))
+    .map((budget) => ({
+      ...budget, // eski alanlar kopyalanır, aşağıdakiler değiştirilir
+      period: 'yearly',
+      amount: budget.amount * 12,
+      spent: budget.year_spent,
+      percent: Math.round((budget.year_spent / (budget.amount * 12)) * 100),
+      monthlyAmount: budget.amount, // kartta "× 12" yazısı için
+      source: budget, // veritabanındaki asıl aylık bütçe
+    }));
+
+  return [...yearly, ...fromMonthly];
+};
+
+const BudgetsPage = () => {
   const { user } = useAuth();
   const toast = useToast();
 
   const [budgets, setBudgets] = useState(null); // null = yükleniyor
-  const [threshold, setThreshold] = useState(80);
+  const [threshold, setThreshold] = useState(80); // uyarı yüzdesi (sunucudan gelir)
   const [categories, setCategories] = useState([]);
   const [periodFilter, setPeriodFilter] = useState('monthly');
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState(null);
+  const [deletingBudget, setDeletingBudget] = useState(null);
 
-  const loadBudgets = useCallback(() => {
+  // ---------- LİSTELE (GET) ----------
+  const loadBudgets = () => {
     api
       .get('/budgets')
       .then((data) => {
         setBudgets(data.budgets);
         setThreshold(data.warningThreshold);
       })
-      .catch((err) => toast.error(err.message));
-  }, [toast]);
-
-  useEffect(loadBudgets, [loadBudgets]);
+      .catch((error) => toast.error(error.message));
+  };
 
   useEffect(() => {
+    loadBudgets();
+
+    // Bütçe sadece gider kategorilerine konur
     api
       .get('/categories')
-      .then((data) => setCategories(data.categories.filter((c) => c.type === 'expense')))
-      .catch((err) => toast.error(err.message));
-  }, [toast]);
+      .then((data) => setCategories(data.categories.filter((category) => category.type === 'expense')))
+      .catch((error) => toast.error(error.message));
+  }, []);
 
-  const openForm = (budget = null) => {
-    setEditing(budget);
-    setFormOpen(true);
+  const openFormHandler = (budget = null) => {
+    setEditingBudget(budget);
+    setIsFormOpen(true);
   };
 
-  const handleSave = async (payload) => {
-    try {
-      if (editing) await api.put(`/budgets/${editing.id}`, payload);
-      else await api.post('/budgets', payload);
-      toast.success(editing ? 'Budget updated.' : 'Budget created.');
-      setFormOpen(false);
-      loadBudgets();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // ---------- EKLE (POST) veya GÜNCELLE (PUT) ----------
+  const saveBudgetHandler = (budgetData) => {
+    const request = editingBudget ? api.put(`/budgets/${editingBudget.id}`, budgetData) : api.post('/budgets', budgetData);
+
+    return request
+      .then(() => {
+        toast.success(editingBudget ? 'Budget updated.' : 'Budget created.');
+        setIsFormOpen(false);
+        loadBudgets();
+      })
+      .catch((error) => toast.error(error.message));
   };
 
-  const handleDelete = async () => {
-    try {
-      await api.delete(`/budgets/${deleteTarget.id}`);
-      toast.success('Budget deleted.');
-      loadBudgets();
-    } catch (err) {
-      toast.error(err.message);
-    }
-    setDeleteTarget(null);
+  // ---------- SİL (DELETE) ----------
+  const deleteBudgetHandler = () => {
+    api
+      .delete(`/budgets/${deletingBudget.id}`)
+      .then(() => {
+        toast.success('Budget deleted.');
+        loadBudgets();
+      })
+      .catch((error) => toast.error(error.message))
+      .finally(() => setDeletingBudget(null));
   };
 
   if (!budgets) return <p className="text-muted">Loading...</p>;
 
   // Seçili döneme göre bütçeler ve toplamları
-  const visible = periodFilter === 'monthly' ? budgets.filter((b) => b.period === 'monthly') : toYearlyView(budgets);
-  const totalLimit = visible.reduce((sum, b) => sum + b.amount, 0);
-  const totalSpent = visible.reduce((sum, b) => sum + b.spent, 0);
-  const alertsCount = visible.filter((b) => b.percent >= threshold).length;
-  const money = (v) => formatCurrency(v, user.currency);
+  const visibleBudgets =
+    periodFilter === 'monthly' ? budgets.filter((budget) => budget.period === 'monthly') : toYearlyView(budgets);
+  // Toplam limit ve toplam harcama: her bütçe tek tek eklenir
+  let totalLimit = 0;
+  let totalSpent = 0;
+  visibleBudgets.forEach((budget) => {
+    totalLimit += budget.amount;
+    totalSpent += budget.spent;
+  });
+  const alertCount = visibleBudgets.filter((budget) => budget.percent >= threshold).length;
+  const money = (value) => formatCurrency(value, user.currency);
 
   return (
     <div className="stack">
@@ -113,51 +129,56 @@ function BudgetsPage() {
           <p className="text-muted">Set monthly or yearly spending limits per category and track your progress.</p>
         </div>
         <div className="header-actions">
-          {/* Dönem filtresi */}
+          {/* Aylık / yıllık sekmeleri */}
           <div className="period-tabs">
-            {['monthly', 'yearly'].map((p) => (
-              <button key={p} className={`tab-btn ${periodFilter === p ? 'active' : ''}`} onClick={() => setPeriodFilter(p)}>
-                {p[0].toUpperCase() + p.slice(1)}
-              </button>
-            ))}
+            <button className={`tab-btn ${periodFilter === 'monthly' ? 'active' : ''}`} onClick={() => setPeriodFilter('monthly')}>Monthly</button>
+            <button className={`tab-btn ${periodFilter === 'yearly' ? 'active' : ''}`} onClick={() => setPeriodFilter('yearly')}>Yearly</button>
           </div>
-          <Button onClick={() => openForm()}><Icon name="plus" size={16} /> Add budget</Button>
+          <Button onClick={() => openFormHandler()}>
+            <Icon name="plus" size={16} /> Add budget
+          </Button>
         </div>
       </div>
 
       <section className="stat-grid three">
         <StatCard title="Total Budgeted" value={money(totalLimit)} icon="goals" />
         <StatCard title="Total Spent" value={money(totalSpent)} icon="down" variant={totalSpent > totalLimit ? 'danger' : 'success'} />
-        <StatCard title="Left to Spend" value={money(totalLimit - totalSpent)} subtitle={`${alertsCount} of ${visible.length} budget(s) at ${threshold}%+`} icon="wallet" variant={alertsCount > 0 ? 'warning' : 'primary'} />
+        <StatCard title="Left to Spend" value={money(totalLimit - totalSpent)} subtitle={`${alertCount} of ${visibleBudgets.length} budget(s) at ${threshold}%+`} icon="wallet" variant={alertCount > 0 ? 'warning' : 'primary'} />
       </section>
 
-      {visible.length === 0 ? (
+      {visibleBudgets.length === 0 ? (
         <div className="card empty-state">
           <p className="text-muted">No budgets set for this period yet.</p>
-          <Button onClick={() => openForm()}>Create your first budget</Button>
+          <Button onClick={() => openFormHandler()}>Create your first budget</Button>
         </div>
       ) : (
         <section className="budget-grid">
-          {/* Düzenle/sil her zaman gerçek kayıt (source) üzerinde çalışır, 12 ile çarpılmış kopyada değil */}
-          {visible.map((b) => (
-            <BudgetCard key={b.id} budget={b} threshold={threshold} currency={user.currency} onEdit={() => openForm(b.source || b)} onDelete={() => setDeleteTarget(b.source || b)} />
+          {/* Düzenle / sil her zaman gerçek kayıt (source) üzerinde çalışır */}
+          {visibleBudgets.map((budget) => (
+            <BudgetCard
+              key={budget.id}
+              budget={budget}
+              threshold={threshold}
+              currency={user.currency}
+              onEdit={() => openFormHandler(budget.source || budget)}
+              onDelete={() => setDeletingBudget(budget.source || budget)}
+            />
           ))}
         </section>
       )}
 
-      <BudgetFormModal open={formOpen} initialData={editing} categories={categories} onSave={handleSave} onClose={() => setFormOpen(false)} />
-
+      <BudgetFormModal open={isFormOpen} initialData={editingBudget} categories={categories} onSave={saveBudgetHandler} onClose={() => setIsFormOpen(false)} />
       <ConfirmModal
-        open={Boolean(deleteTarget)}
+        open={Boolean(deletingBudget)}
         danger
         title="Delete budget?"
-        message={`Remove the ${deleteTarget?.period} budget for "${deleteTarget?.category_name}"?`}
+        message={`Remove the ${deletingBudget ? deletingBudget.period : ''} budget for "${deletingBudget ? deletingBudget.category_name : ''}"?`}
         confirmText="Delete"
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteBudgetHandler}
+        onCancel={() => setDeletingBudget(null)}
       />
     </div>
   );
-}
+};
 
 export default BudgetsPage;

@@ -1,7 +1,15 @@
 /**
- * Tek bir finansal hedefin kartı: ilerleme, kilometre taşları, aylık birikim planı ve işlemler.
- * Props: goal, currency, onContribute(goal), onEdit(goal), onDelete(goal)
+ * GoalCard.jsx – tek bir hedefin kartı. Stilleri: GoalCard.css
+ *
+ * PROPS:
+ *   goal         : hedef bilgisi (title, target_amount, current_amount, percent ...)
+ *   currency     : para birimi
+ *   onContribute : "Add money" tıklanınca
+ *   onEdit       : kalem ikonuna tıklanınca
+ *   onDelete     : çöp kutusuna tıklanınca
  */
+import React from 'react';
+import './GoalCard.css'; // bu karta özel stiller
 import Button from './Button.jsx';
 import CategoryBadge from './CategoryBadge.jsx';
 import Icon from './Icon.jsx';
@@ -9,15 +17,37 @@ import ProgressBar from './ProgressBar.jsx';
 import { formatCurrency, formatDate } from '../utils/formatters.js';
 import { monthlySavingNeeded } from '../utils/goalCalculator.js';
 
-const MILESTONES = [25, 50, 75, 100]; // ekranda rozet olarak gösterilen yüzdeler
+const MILESTONES = [25, 50, 75, 100]; // rozet olarak gösterilen yüzdeler
 
-function GoalCard({ goal, currency, onContribute, onEdit, onDelete }) {
-  const completed = goal.status === 'completed';
-  const plan = monthlySavingNeeded(goal); // son tarihe yetişmek için aylık tutar
-  const money = (v) => formatCurrency(v, currency);
+function GoalCard(props) {
+  const goal = props.goal;
+  const isCompleted = goal.status === 'completed';
+  const plan = monthlySavingNeeded(goal); // son tarihe yetişmek için aylık gereken tutar
+
+  // Tutarı "₺1,250.00" biçimine çevirir
+  const money = (value) => formatCurrency(value, props.currency);
+
+  // Kartın ortasındaki mesaj duruma göre seçilir
+  let message = null;
+  if (isCompleted) {
+    message = <div className="budget-alert pill-success">Goal target reached!</div>;
+  } else if (plan && plan.overdue) {
+    message = (
+      <div className="budget-alert pill-warning">
+        <Icon name="warning" size={15} /> Deadline passed ({money(plan.remaining)} left)
+      </div>
+    );
+  } else if (plan) {
+    message = (
+      <div className="budget-alert pill-neutral">
+        Save <strong>{money(plan.monthlyAmount)} / month</strong> ({plan.monthsLeft} mo left)
+      </div>
+    );
+  }
 
   return (
     <article className="card budget-card">
+      {/* Üst kısım: simge, ad, son tarih ve durum etiketi */}
       <div className="card-header">
         <div className="card-title">
           <CategoryBadge icon={goal.icon} />
@@ -26,11 +56,12 @@ function GoalCard({ goal, currency, onContribute, onEdit, onDelete }) {
             <small>{goal.deadline ? `Deadline ${formatDate(goal.deadline)}` : 'No deadline'}</small>
           </div>
         </div>
-        <span className={`pill ${completed ? 'pill-success' : 'pill-neutral'}`}>
-          {completed ? 'Completed' : `${goal.percent}% done`}
+        <span className={`pill ${isCompleted ? 'pill-success' : 'pill-neutral'}`}>
+          {isCompleted ? 'Completed' : `${goal.percent}% done`}
         </span>
       </div>
 
+      {/* Biriken ve hedeflenen tutar */}
       <div className="budget-amounts">
         <div>
           <small className="text-muted">Saved</small>
@@ -44,33 +75,32 @@ function GoalCard({ goal, currency, onContribute, onEdit, onDelete }) {
 
       <ProgressBar percent={goal.percent} mode="goal" />
 
+      {/* Ulaşılan yüzdelerin rozeti renkli görünür */}
       <div className="milestones">
-        {MILESTONES.map((m) => (
-          <span key={m} className={`milestone ${goal.percent >= m ? 'reached' : ''}`}>
-            {goal.percent >= m ? '✓ ' : ''}{m === 100 ? 'Goal' : `${m}%`}
+        {MILESTONES.map((step) => (
+          <span key={step} className={goal.percent >= step ? 'milestone reached' : 'milestone'}>
+            {goal.percent >= step ? '✓ ' : ''}
+            {step === 100 ? 'Goal' : `${step}%`}
           </span>
         ))}
       </div>
 
-      {completed ? (
-        <div className="budget-alert pill-success">Goal target reached!</div>
-      ) : plan?.overdue ? (
-        <div className="budget-alert pill-warning">
-          <Icon name="warning" size={15} /> Deadline passed ({money(plan.remaining)} left)
-        </div>
-      ) : plan ? (
-        <div className="budget-alert pill-neutral">
-          Save <strong>{money(plan.monthlyAmount)} / month</strong> ({plan.monthsLeft} mo left)
-        </div>
-      ) : null}
+      {message}
 
+      {/* Alt kısım: kalan tutar ve butonlar */}
       <div className="budget-meta">
-        <span>{completed ? 'Fully funded' : `Remaining ${money(goal.target_amount - goal.current_amount)}`}</span>
+        <span>{isCompleted ? 'Fully funded' : `Remaining ${money(goal.target_amount - goal.current_amount)}`}</span>
         <div className="budget-actions">
-          <button className="icon-btn" title="Edit" aria-label="Edit goal" onClick={() => onEdit(goal)}><Icon name="edit" size={16} /></button>
-          <button className="icon-btn danger" title="Delete" aria-label="Delete goal" onClick={() => onDelete(goal)}><Icon name="trash" size={16} /></button>
-          {!completed && (
-            <Button className="btn-sm" onClick={() => onContribute(goal)}><Icon name="plus" size={15} /> Add money</Button>
+          <button className="icon-btn" title="Edit" aria-label="Edit goal" onClick={() => props.onEdit(goal)}>
+            <Icon name="edit" size={16} />
+          </button>
+          <button className="icon-btn danger" title="Delete" aria-label="Delete goal" onClick={() => props.onDelete(goal)}>
+            <Icon name="trash" size={16} />
+          </button>
+          {!isCompleted && (
+            <Button className="btn-sm" onClick={() => props.onContribute(goal)}>
+              <Icon name="plus" size={15} /> Add money
+            </Button>
           )}
         </div>
       </div>

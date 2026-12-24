@@ -1,23 +1,24 @@
 /**
- * Thin React wrapper around an HTML5 <canvas>.
- * Delegates actual drawing to a vanilla JavaScript renderer from utils/canvasCharts.js.
- * Props: draw(canvas, data), data, height (default 260)
+ * ChartCanvas.jsx – HTML5 <canvas> alanı. Çizimi utils/canvasCharts.js içindeki
+ * düz JavaScript fonksiyonu yapar.
+ * PROPS: draw(canvas, data) çizim fonksiyonu, data, height
  */
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
-function ChartCanvas({ draw, data, height = 260 }) {
-  const canvasRef = useRef(null);
+const ChartCanvas = (props) => {
+  const canvasRef = useRef(null); // ekrandaki <canvas> elemanına ulaşmak için
+  const { draw, data } = props;
 
   useEffect(() => {
     const render = () => {
       if (canvasRef.current) draw(canvasRef.current, data);
     };
     render();
-    window.addEventListener('resize', render);
-    return () => window.removeEventListener('resize', render);
+    window.addEventListener('resize', render); // pencere boyutu değişince yeniden çiz
+    return () => window.removeEventListener('resize', render); // bileşen kapanınca dinlemeyi bırak
   }, [draw, data]);
 
-  return <canvas ref={canvasRef} className="chart-canvas" style={{ height }} />;
-}
+  return <canvas ref={canvasRef} className="chart-canvas" style={{ height: props.height || 260 }} />;
+};
 
 export default ChartCanvas;

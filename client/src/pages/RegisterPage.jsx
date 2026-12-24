@@ -1,5 +1,8 @@
-/** Kayıt sayfası: form API'ye gönderilmeden önce her alan doğrulanır. */
-import { useState } from 'react';
+/**
+ * RegisterPage.jsx – kayıt sayfası.  İstek: POST /auth/register
+ * PROPS: onNavigate('login') giriş ekranına döndürür
+ */
+import React, { useState } from 'react';
 import AuthLayout from '../components/AuthLayout.jsx';
 import FormInput from '../components/FormInput.jsx';
 import Button from '../components/Button.jsx';
@@ -8,56 +11,65 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { validateEmail, validateName, validatePassword } from '../utils/formValidation.js';
 
-// Props: onNavigate('login') giriş ekranına döner
-function RegisterPage({ onNavigate }) {
-  const { register } = useAuth(); // kayıt başarılı olunca kullanıcı otomatik giriş yapmış olur
+const RegisterPage = (props) => {
+  const { register } = useAuth();
   const toast = useToast();
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+
+  const [enteredName, setEnteredName] = useState('');
+  const [enteredEmail, setEnteredEmail] = useState('');
+  const [enteredPassword, setEnteredPassword] = useState('');
+  const [enteredConfirm, setEnteredConfirm] = useState(''); // şifre tekrarı
   const [errors, setErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: null });
-  };
+  const nameChangeHandler = (event) => setEnteredName(event.target.value);
+  const emailChangeHandler = (event) => setEnteredEmail(event.target.value);
+  const passwordChangeHandler = (event) => setEnteredPassword(event.target.value);
+  const confirmChangeHandler = (event) => setEnteredConfirm(event.target.value);
 
-  // Herhangi bir alanda hata varsa istek gönderilmez, kullanıcı uyarılır
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const next = {
-      name: validateName(form.name),
-      email: validateEmail(form.email),
-      password: validatePassword(form.password),
-      confirm: form.confirm === form.password ? null : 'Passwords do not match',
+  const submitHandler = (event) => {
+    event.preventDefault();
+
+    // Her alan kontrol edilir; hata yoksa değer null olur
+    const newErrors = {
+      name: validateName(enteredName),
+      email: validateEmail(enteredEmail),
+      password: validatePassword(enteredPassword),
+      confirm: enteredConfirm === enteredPassword ? null : 'Passwords do not match',
     };
-    setErrors(next);
-    if (Object.values(next).some(Boolean)) return toast.warning('Please fix the highlighted fields.');
-
-    setSubmitting(true);
-    try {
-      const created = await register({ name: form.name, email: form.email, password: form.password });
-      toast.success(`Your account has been created. Welcome, ${created.name}!`);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setSubmitting(false);
+    setErrors(newErrors);
+    // some(Boolean): en az bir alanda hata var mı
+    if (Object.values(newErrors).some(Boolean)) {
+      toast.warning('Please fix the highlighted fields.');
+      return;
     }
+
+    setIsSubmitting(true);
+    register({ name: enteredName, email: enteredEmail, password: enteredPassword })
+      .then((newUser) => toast.success(`Your account has been created. Welcome, ${newUser.name}!`))
+      .catch((error) => {
+        toast.error(error.message); // örn. bu e-posta zaten kayıtlı
+        setIsSubmitting(false);
+      });
   };
 
   return (
     <AuthLayout title="Create your account" subtitle="Start tracking income, expenses and goals">
-      <form onSubmit={handleSubmit} noValidate>
-        <FormInput label="Full name" name="name" value={form.name} onChange={handleChange} error={errors.name} autoFocus />
-        <FormInput label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
-        <FormInput label="Password" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} />
-        {/* Şifre gücünü anlık gösterir */}
-        <PasswordStrength password={form.password} />
-        <FormInput label="Confirm password" name="confirm" type="password" value={form.confirm} onChange={handleChange} error={errors.confirm} />
-        <Button type="submit" className="btn-block" loading={submitting}>Create account</Button>
+      <form onSubmit={submitHandler} noValidate>
+        <FormInput label="Full name" name="name" value={enteredName} onChange={nameChangeHandler} error={errors.name} autoFocus />
+        <FormInput label="Email" name="email" type="email" value={enteredEmail} onChange={emailChangeHandler} error={errors.email} />
+        <FormInput label="Password" name="password" type="password" value={enteredPassword} onChange={passwordChangeHandler} error={errors.password} />
+        {/* Şifrenin gücünü anlık gösterir */}
+        <PasswordStrength password={enteredPassword} />
+        <FormInput label="Confirm password" name="confirm" type="password" value={enteredConfirm} onChange={confirmChangeHandler} error={errors.confirm} />
+        <Button type="submit" className="btn-block" loading={isSubmitting}>Create account</Button>
       </form>
-      <p className="auth-switch">Already have an account? <button type="button" className="link-btn" onClick={() => onNavigate('login')}>Sign in</button></p>
+      <p className="auth-switch">
+        Already have an account?{' '}
+        <button type="button" className="link-btn" onClick={() => props.onNavigate('login')}>Sign in</button>
+      </p>
     </AuthLayout>
   );
-}
+};
 
 export default RegisterPage;

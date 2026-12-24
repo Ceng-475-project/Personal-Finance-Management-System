@@ -1,80 +1,108 @@
 /**
- * Kategori yönetim penceresi: hazır kategoriler değiştirilemez,
- * kullanıcının kendi kategorileri eklenip düzenlenip silinebilir.
- * Props: open, categories, onRefresh(), onClose()
+ * CategoryManagerModal.jsx – kategori yönetimi. Hazır kategoriler değiştirilemez.
+ *  POST /categories, PUT /categories/:id, DELETE /categories/:id
+ * PROPS: open, categories, onRefresh(), onClose()
  */
-import { useState } from 'react';
+import React, { useState } from 'react';
 import api from '../api/apiClient.js';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-const EMPTY = { name: '', type: 'expense', color: '#12372a', icon: '🏷️' };
-
-function CategoryManagerModal({ open, categories, onRefresh, onClose }) {
+const CategoryManagerModal = (props) => {
   const toast = useToast();
-  const [form, setForm] = useState(EMPTY);
-  const [editingId, setEditingId] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const set = (field, value) => setForm((f) => ({ ...f, [field]: value }));
-  const reset = () => {
-    setForm(EMPTY);
+  const [enteredName, setEnteredName] = useState('');
+  const [enteredType, setEnteredType] = useState('expense');
+  const [enteredColor, setEnteredColor] = useState('#12372a');
+  const [enteredIcon, setEnteredIcon] = useState('🏷️');
+  const [editingId, setEditingId] = useState(null); // null = yeni kategori ekleniyor
+  const [deletingCategory, setDeletingCategory] = useState(null);
+
+  const nameChangeHandler = (event) => setEnteredName(event.target.value);
+  const typeChangeHandler = (event) => setEnteredType(event.target.value);
+  const iconChangeHandler = (event) => setEnteredIcon(event.target.value);
+  const colorChangeHandler = (event) => setEnteredColor(event.target.value);
+
+  // Formu boş hâline döndürür
+  const resetForm = () => {
+    setEnteredName('');
+    setEnteredType('expense');
+    setEnteredColor('#12372a');
+    setEnteredIcon('🏷️');
     setEditingId(null);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (form.name.trim().length < 2) return toast.warning('Category name must be at least 2 characters.');
-    try {
-      if (editingId) await api.put(`/categories/${editingId}`, form);
-      else await api.post('/categories', form);
-      toast.success(editingId ? 'Category updated.' : 'Category created.');
-      reset();
-      onRefresh();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // "Edit" tıklanınca seçilen kategori forma yazılır
+  const editHandler = (category) => {
+    setEditingId(category.id);
+    setEnteredName(category.name);
+    setEnteredType(category.type);
+    setEnteredColor(category.color);
+    setEnteredIcon(category.icon);
   };
 
-  const confirmDelete = async () => {
-    try {
-      await api.delete(`/categories/${deleteTarget.id}`);
-      toast.success('Category deleted.');
-      onRefresh();
-    } catch (err) {
-      toast.error(err.message); // örn. "bu kategori 3 işlemde kullanılıyor"
+  // ---------- EKLE (POST) veya GÜNCELLE (PUT) ----------
+  const submitHandler = (event) => {
+    event.preventDefault();
+    if (enteredName.trim().length < 2) {
+      toast.warning('Category name must be at least 2 characters.');
+      return;
     }
-    setDeleteTarget(null);
+
+    const categoryData = { name: enteredName, type: enteredType, color: enteredColor, icon: enteredIcon };
+    const request = editingId ? api.put(`/categories/${editingId}`, categoryData) : api.post('/categories', categoryData);
+
+    request
+      .then(() => {
+        toast.success(editingId ? 'Category updated.' : 'Category created.');
+        resetForm();
+        props.onRefresh();
+      })
+      .catch((error) => toast.error(error.message));
+  };
+
+  // ---------- SİL (DELETE) ----------
+  const deleteHandler = () => {
+    api
+      .delete(`/categories/${deletingCategory.id}`)
+      .then(() => {
+        toast.success('Category deleted.');
+        props.onRefresh();
+      })
+      .catch((error) => toast.error(error.message)) // örn. kategori kullanımda
+      .finally(() => setDeletingCategory(null));
   };
 
   return (
     <>
-      <Modal open={open} wide title="Manage Categories" onClose={onClose}>
+      <Modal open={props.open} wide title="Manage Categories" onClose={props.onClose}>
         <p className="text-muted">Default categories are shared. You can add, edit or delete your own.</p>
 
-        <form className="category-form" onSubmit={handleSubmit}>
-          <input placeholder="Category name" maxLength={40} value={form.name} onChange={(e) => set('name', e.target.value)} />
-          <select value={form.type} onChange={(e) => set('type', e.target.value)}>
+        <form className="category-form" onSubmit={submitHandler}>
+          <input placeholder="Category name" maxLength={40} value={enteredName} onChange={nameChangeHandler} />
+          <select value={enteredType} onChange={typeChangeHandler}>
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </select>
-          <input className="icon-input" maxLength={2} value={form.icon} onChange={(e) => set('icon', e.target.value)} title="Emoji icon" />
-          <input type="color" value={form.color} onChange={(e) => set('color', e.target.value)} title="Color" />
+          <input className="icon-input" maxLength={2} value={enteredIcon} onChange={iconChangeHandler} title="Emoji icon" />
+          <input type="color" value={enteredColor} onChange={colorChangeHandler} title="Color" />
           <Button type="submit" className="btn-sm">{editingId ? 'Save' : 'Add'}</Button>
-          {editingId && <Button type="button" variant="secondary" className="btn-sm" onClick={reset}>Cancel</Button>}
+          {editingId && <Button type="button" variant="secondary" className="btn-sm" onClick={resetForm}>Cancel</Button>}
         </form>
 
         <ul className="category-list">
-          {categories.map((c) => (
-            <li key={c.id}>
-              <span className="cat-pill" style={{ background: `${c.color}22`, color: c.color }}>{c.icon} {c.name}</span>
-              <small className="text-muted">{c.type} · {c.is_default ? 'default' : 'custom'}</small>
-              {!c.is_default && (
+          {props.categories.map((category) => (
+            <li key={category.id}>
+              <span className="cat-pill" style={{ background: `${category.color}22`, color: category.color }}>
+                {category.icon} {category.name}
+              </span>
+              <small className="text-muted">{category.type} · {category.is_default ? 'default' : 'custom'}</small>
+              {!category.is_default && (
                 <span>
-                  <Button variant="secondary" className="btn-sm" onClick={() => { setEditingId(c.id); setForm({ name: c.name, type: c.type, color: c.color, icon: c.icon }); }}>Edit</Button>{' '}
-                  <Button variant="danger" className="btn-sm" onClick={() => setDeleteTarget(c)}>Delete</Button>
+                  <Button variant="secondary" className="btn-sm" onClick={() => editHandler(category)}>Edit</Button>{' '}
+                  <Button variant="danger" className="btn-sm" onClick={() => setDeletingCategory(category)}>Delete</Button>
                 </span>
               )}
             </li>
@@ -83,16 +111,16 @@ function CategoryManagerModal({ open, categories, onRefresh, onClose }) {
       </Modal>
 
       <ConfirmModal
-        open={Boolean(deleteTarget)}
+        open={Boolean(deletingCategory)}
         danger
         title="Delete category?"
-        message={`Are you sure you want to delete "${deleteTarget?.name}"?`}
+        message={`Are you sure you want to delete "${deletingCategory ? deletingCategory.name : ''}"?`}
         confirmText="Delete"
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteHandler}
+        onCancel={() => setDeletingCategory(null)}
       />
     </>
   );
-}
+};
 
 export default CategoryManagerModal;

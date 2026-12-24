@@ -1,40 +1,45 @@
 /**
- * ToastContext – pop-up messages (success / error / warning / info).
- * Usage: const toast = useToast(); toast.success('Saved!');
+ * ToastContext.jsx – sağ üstte çıkan bildirim kutuları (uyarı mekanizması).
+ * Kullanım: const toast = useToast();  toast.success('Saved!');
  */
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import ToastContainer from '../components/ToastContainer.jsx';
 
 const ToastContext = createContext(null);
-let nextId = 1;
+let nextId = 1; // her bildirime farklı bir numara vermek için
 
-export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([]);
+export const ToastProvider = (props) => {
+  const [toasts, setToasts] = useState([]); // ekrandaki bildirimler
 
-  const remove = useCallback((id) => setToasts((list) => list.filter((t) => t.id !== id)), []);
+  // filter: verilen numaralı bildirim dışındakiler kalır
+  const removeToast = (id) => {
+    setToasts((prevToasts) => prevToasts.filter((item) => item.id !== id));
+  };
 
-  const show = useCallback(
-    (type, message) => {
-      const id = nextId++;
+  const showToast = (type, message) => {
+    const id = nextId++;
+    setToasts((prevToasts) => {
       // Aynı mesaj zaten ekrandaysa ikinci kez eklenmez
-      setToasts((list) => (list.some((t) => t.message === message) ? list : [...list, { id, type, message }]));
-      setTimeout(() => remove(id), 4500); // auto-dismiss
-    },
-    [remove]
-  );
+      if (prevToasts.some((item) => item.message === message)) return prevToasts;
+      return [...prevToasts, { id, type, message }];
+    });
+    setTimeout(() => removeToast(id), 4500); // 4.5 saniye sonra kendiliğinden kapanır
+  };
 
-  // toast.success(msg), toast.error(msg), toast.warning(msg), toast.info(msg)
-  const toast = useMemo(
-    () => Object.fromEntries(['success', 'error', 'warning', 'info'].map((type) => [type, (msg) => show(type, msg)])),
-    [show]
-  );
+  // Sayfaların kullandığı dört bildirim türü
+  const toast = {
+    success: (message) => showToast('success', message),
+    error: (message) => showToast('error', message),
+    warning: (message) => showToast('warning', message),
+    info: (message) => showToast('info', message),
+  };
 
   return (
     <ToastContext.Provider value={toast}>
-      {children}
-      <ToastContainer toasts={toasts} onClose={remove} />
+      {props.children}
+      <ToastContainer toasts={toasts} onClose={removeToast} />
     </ToastContext.Provider>
   );
-}
+};
 
 export const useToast = () => useContext(ToastContext);

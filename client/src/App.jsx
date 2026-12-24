@@ -25,9 +25,9 @@ function AuthScreens() {
 
 // Kullanıcının giriş durumuna göre hangi bölümün gösterileceğine karar verir
 function Screen() {
-  const { user, loading } = useAuth(); // user: giriş yapan kişi (yoksa null)
+  const { user, isLoading } = useAuth(); // user: giriş yapan kişi (yoksa null)
 
-  if (loading) return <div className="page-loader">Loading...</div>; // oturum kontrol ediliyor
+  if (isLoading) return <div className="page-loader">Loading...</div>; // oturum kontrol ediliyor
   if (!user) return <AuthScreens />; // giriş yok: giriş / kayıt ekranları
   return <AppLayout />; // giriş var: asıl uygulama
 }

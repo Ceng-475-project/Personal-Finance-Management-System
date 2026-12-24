@@ -1,9 +1,10 @@
 /**
- * Çizgi ikon bileşeni (harici ikon kütüphanesi yok, düz SVG).
- * Props: name (PATHS içindeki anahtar), size (piksel)
+ * Icon.jsx – çizgi ikon (ek kütüphane yok, düz SVG).
+ * PROPS: name (PATHS içindeki anahtar), size (piksel)
  */
+import React from 'react';
 
-// Her ikonun SVG çizim yolu; yeni ikon eklemek için buraya bir satır yazmak yeterli
+// Her ikonun çizim yolu; yeni ikon için buraya bir satır eklemek yeterli
 const PATHS = {
   dashboard: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   transactions: 'M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4',
@@ -31,12 +32,13 @@ const PATHS = {
   activity: 'M3 12h4l3-7 4 14 3-7h4',
 };
 
-function Icon({ name, size = 18 }) {
+const Icon = (props) => {
+  const size = props.size || 18;
   return (
     <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={PATHS[name]} />
+      <path d={PATHS[props.name]} />
     </svg>
   );
-}
+};
 
 export default Icon;

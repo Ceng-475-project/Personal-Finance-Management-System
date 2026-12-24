@@ -1,93 +1,83 @@
 /**
- * Add / edit budget dialog.
- * Props: open, initialData (null when creating), categories (expense categories), onSave(payload), onClose()
+ * BudgetFormModal.jsx – bütçe ekleme / düzenleme penceresi.
+ * PROPS: open, initialData (yeni kayıtta null), categories, onSave(bilgi) (Promise döner), onClose()
  */
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import FormInput from './FormInput.jsx';
 
-function BudgetFormModal({ open, initialData, categories, onSave, onClose }) {
-  const [form, setForm] = useState({ category_id: '', period: 'monthly', amount: '' });
+const BudgetFormModal = (props) => {
+  const [enteredCategory, setEnteredCategory] = useState('');
+  const [enteredPeriod, setEnteredPeriod] = useState('monthly');
+  const [enteredAmount, setEnteredAmount] = useState('');
   const [errors, setErrors] = useState({});
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Pencere her açıldığında form doldurulur
   useEffect(() => {
-    if (!open) return;
-    setForm(
-      initialData
-        ? { category_id: String(initialData.category_id), period: initialData.period, amount: String(initialData.amount) }
-        : { category_id: '', period: 'monthly', amount: '' }
-    );
+    if (!props.open) return;
+    const data = props.initialData;
+    setEnteredCategory(data ? String(data.category_id) : '');
+    setEnteredPeriod(data ? data.period : 'monthly');
+    setEnteredAmount(data ? String(data.amount) : '');
     setErrors({});
-  }, [open, initialData]);
+  }, [props.open, props.initialData]);
 
-  const set = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: null }));
-  };
+  const categoryChangeHandler = (event) => setEnteredCategory(event.target.value);
+  const periodChangeHandler = (event) => setEnteredPeriod(event.target.value);
+  const amountChangeHandler = (event) => setEnteredAmount(event.target.value);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const next = {};
-    if (!initialData && !form.category_id) next.category_id = 'Please select an expense category';
-    if (!(Number(form.amount) > 0)) next.amount = 'Budget amount must be greater than 0';
-    setErrors(next);
-    if (Object.keys(next).length) return;
+  const submitHandler = (event) => {
+    event.preventDefault();
 
-    setSaving(true);
-    await onSave({
-      category_id: Number(form.category_id),
-      period: form.period,
-      amount: Number(form.amount),
-    });
-    setSaving(false);
+    const newErrors = {};
+    if (!props.initialData && !enteredCategory) newErrors.category = 'Please select an expense category';
+    if (!(Number(enteredAmount) > 0)) newErrors.amount = 'Budget amount must be greater than 0';
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    setIsSaving(true);
+    props
+      .onSave({ category_id: Number(enteredCategory), period: enteredPeriod, amount: Number(enteredAmount) })
+      .finally(() => setIsSaving(false));
   };
 
   return (
-    <Modal open={open} title={initialData ? `Edit ${initialData.category_name} Budget` : 'New Budget'} onClose={onClose}>
-      <form onSubmit={handleSubmit} noValidate>
-        {!initialData && (
-          <div className={`form-group ${errors.category_id ? 'has-error' : ''}`}>
+    <Modal open={props.open} title={props.initialData ? `Edit ${props.initialData.category_name} Budget` : 'New Budget'} onClose={props.onClose}>
+      <form onSubmit={submitHandler} noValidate>
+        {/* Kategori sadece yeni bütçede seçilir */}
+        {!props.initialData && (
+          <div className={`form-group ${errors.category ? 'has-error' : ''}`}>
             <label htmlFor="budget-category">Expense Category</label>
-            <select id="budget-category" value={form.category_id} onChange={(e) => set('category_id', e.target.value)}>
+            <select id="budget-category" value={enteredCategory} onChange={categoryChangeHandler}>
               <option value="">Select a category</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+              {props.categories.map((category) => (
+                <option key={category.id} value={category.id}>{category.icon} {category.name}</option>
               ))}
             </select>
-            {errors.category_id && <small className="form-error">{errors.category_id}</small>}
+            {errors.category && <small className="form-error">{errors.category}</small>}
           </div>
         )}
 
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="budget-period">Period</label>
-            <select id="budget-period" value={form.period} onChange={(e) => set('period', e.target.value)}>
+            <select id="budget-period" value={enteredPeriod} onChange={periodChangeHandler}>
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
             </select>
           </div>
-          <FormInput
-            label="Limit Amount"
-            name="amount"
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.amount}
-            onChange={(e) => set('amount', e.target.value)}
-            error={errors.amount}
-            autoFocus={Boolean(initialData)}
-          />
+          <FormInput label="Limit Amount" name="amount" type="number" step="0.01" min="0" value={enteredAmount} onChange={amountChangeHandler} error={errors.amount} autoFocus={Boolean(props.initialData)} />
         </div>
 
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={saving}>{initialData ? 'Save' : 'Create'}</Button>
+          <Button type="button" variant="secondary" onClick={props.onClose}>Cancel</Button>
+          <Button type="submit" loading={isSaving}>{props.initialData ? 'Save' : 'Create'}</Button>
         </div>
       </form>
     </Modal>
   );
-}
+};
 
 export default BudgetFormModal;

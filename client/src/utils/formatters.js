@@ -28,4 +28,4 @@ export function daysUntil(iso) {
 
 /** "Demo User" -> "DU" */
 export const getInitials = (name = '') =>
-  name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || '?';
+  name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || '?';

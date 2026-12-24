@@ -1,41 +1,55 @@
 /**
- * Dialog for adding a saving contribution to an existing goal.
- * Props: goal (null when closed), onSave(goalId, payload), onClose()
+ * ContributionModal.jsx – var olan bir hedefe para ekleme penceresi.
+ *
+ * PROPS:
+ *   goal    : para eklenecek hedef (null ise pencere kapalı)
+ *   onSave  : (hedef id, bilgi) ile sunucuya kaydeder (Promise döner)
+ *   onClose : pencereyi kapatır
  */
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from './Modal.jsx';
 import Button from './Button.jsx';
 import FormInput from './FormInput.jsx';
 
-function ContributionModal({ goal, onSave, onClose }) {
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
+function ContributionModal(props) {
+  const [enteredAmount, setEnteredAmount] = useState(''); // yazılan tutar
+  const [enteredNote, setEnteredNote] = useState(''); // isteğe bağlı not
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
+  // Başka bir hedef için açıldığında eski yazılanlar temizlenir
   useEffect(() => {
-    if (!goal) return;
-    setAmount('');
-    setNote('');
+    setEnteredAmount('');
+    setEnteredNote('');
     setError('');
-  }, [goal]);
+  }, [props.goal]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!(Number(amount) > 0)) return setError('Amount must be greater than 0');
-    setSaving(true);
-    await onSave(goal.id, { amount: Number(amount), note: note.trim() });
-    setSaving(false);
+  const amountChangeHandler = (event) => {
+    setEnteredAmount(event.target.value);
+    setError(''); // yazmaya başlayınca hata silinir
+  };
+  const noteChangeHandler = (event) => setEnteredNote(event.target.value);
+
+  const submitHandler = (event) => {
+    event.preventDefault();
+    if (!(Number(enteredAmount) > 0)) {
+      setError('Amount must be greater than 0');
+      return;
+    }
+    setIsSaving(true);
+    props
+      .onSave(props.goal.id, { amount: Number(enteredAmount), note: enteredNote.trim() })
+      .finally(() => setIsSaving(false));
   };
 
   return (
-    <Modal open={Boolean(goal)} title={`Add Saving to "${goal?.title}"`} onClose={onClose}>
-      <form onSubmit={handleSubmit} noValidate>
-        <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={amount} onChange={(e) => { setAmount(e.target.value); setError(''); }} error={error} autoFocus />
-        <FormInput label="Note (optional)" name="note" maxLength={120} placeholder="e.g. Monthly deposit" value={note} onChange={(e) => setNote(e.target.value)} />
+    <Modal open={Boolean(props.goal)} title={`Add Saving to "${props.goal ? props.goal.title : ''}"`} onClose={props.onClose}>
+      <form onSubmit={submitHandler} noValidate>
+        <FormInput label="Amount" name="amount" type="number" step="0.01" min="0" value={enteredAmount} onChange={amountChangeHandler} error={error} autoFocus />
+        <FormInput label="Note (optional)" name="note" maxLength={120} placeholder="e.g. Monthly deposit" value={enteredNote} onChange={noteChangeHandler} />
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={saving}>Add Saving</Button>
+          <Button type="button" variant="secondary" onClick={props.onClose}>Cancel</Button>
+          <Button type="submit" loading={isSaving}>Add Saving</Button>
         </div>
       </form>
     </Modal>

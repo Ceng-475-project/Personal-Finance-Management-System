@@ -1,10 +1,10 @@
 /**
- * Finansal raporlar sayfası:
- *  - Dönem seçimi (3 / 6 / 12 ay) ve CSV dışa aktarma
- *  - Seçilen dönemin özet kartları
- *  - Saf JavaScript <canvas> ile 3 grafik: kategori halkası, aylık sütun, net birikim çizgisi
+ * ReportsPage.jsx – raporlar: dönem seçimi, CSV indirme, özet kartları ve 3 grafik.
+ * Grafikler düz JavaScript <canvas> ile çizilir (utils/canvasCharts.js).
+ *
+ *  GET /reports/monthly?months=..     GET /reports/by-category?type=..
  */
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import Icon from '../components/Icon.jsx';
@@ -15,39 +15,41 @@ import { useToast } from '../context/ToastContext.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 import { drawBarChart, drawLineChart, drawPieChart, exportMonthlyCsv } from '../utils/canvasCharts.js';
 
-/** Son N ayın başlangıç tarihi ('YYYY-AA-01'). */
-function rangeStartDate(months) {
+// Son N ayın ilk günü ('YYYY-AA-01')
+const getStartDate = (monthCount) => {
   const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-}
+  const start = new Date(now.getFullYear(), now.getMonth() - (monthCount - 1), 1);
+  return `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-01`;
+};
 
-function ReportsPage() {
+const ReportsPage = () => {
   const { user } = useAuth();
   const toast = useToast();
 
-  const [monthsCount, setMonthsCount] = useState(6);
-  const [pieType, setPieType] = useState('expense');
-  const [monthly, setMonthly] = useState(null);
-  const [categoryData, setCategoryData] = useState(null);
+  const [monthCount, setMonthCount] = useState(6); // 3, 6 veya 12 ay
+  const [pieType, setPieType] = useState('expense'); // halka grafik: gider mi gelir mi
+  const [monthlyReport, setMonthlyReport] = useState(null);
+  const [categoryReport, setCategoryReport] = useState(null);
 
   // Dönem veya gelir/gider seçimi değişince veriler yeniden çekilir
   useEffect(() => {
-    const startDate = rangeStartDate(monthsCount);
-    Promise.all([
-      api.get(`/reports/monthly?months=${monthsCount}`),
-      api.get(`/reports/by-category?type=${pieType}&startDate=${startDate}`),
-    ])
-      .then(([mData, cData]) => {
-        setMonthly(mData);
-        setCategoryData(cData);
-      })
-      .catch((err) => toast.error(err.message));
-  }, [monthsCount, pieType, toast]);
+    // Aylık rapor
+    api
+      .get(`/reports/monthly?months=${monthCount}`)
+      .then((data) => setMonthlyReport(data))
+      .catch((error) => toast.error(error.message));
 
-  if (!monthly || !categoryData) return <p className="text-muted">Loading...</p>;
+    // Kategori dağılımı
+    api
+      .get(`/reports/by-category?type=${pieType}&startDate=${getStartDate(monthCount)}`)
+      .then((data) => setCategoryReport(data))
+      .catch((error) => toast.error(error.message));
+  }, [monthCount, pieType]);
 
-  const money = (v) => formatCurrency(v, user.currency);
+  if (!monthlyReport || !categoryReport) return <p className="text-muted">Loading...</p>;
+
+  const money = (value) => formatCurrency(value, user.currency);
+  const totals = monthlyReport.totals;
 
   return (
     <div className="stack">
@@ -56,23 +58,23 @@ function ReportsPage() {
           <h2>Financial Reports</h2>
           <p className="text-muted">Visual breakdown of your income, expenses and savings over time.</p>
         </div>
-        <Button variant="secondary" onClick={() => exportMonthlyCsv(monthly.months)}>
+        <Button variant="secondary" onClick={() => exportMonthlyCsv(monthlyReport.months)}>
           <Icon name="download" size={16} /> Export CSV
         </Button>
       </div>
 
       <div className="period-tabs">
-        {[3, 6, 12].map((n) => (
-          <button key={n} className={`tab-btn ${monthsCount === n ? 'active' : ''}`} onClick={() => setMonthsCount(n)}>
-            Last {n} Months
+        {[3, 6, 12].map((count) => (
+          <button key={count} className={`tab-btn ${monthCount === count ? 'active' : ''}`} onClick={() => setMonthCount(count)}>
+            Last {count} Months
           </button>
         ))}
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Period Income" value={money(monthly.totals.income)} icon="up" variant="success" />
-        <StatCard title="Period Expense" value={money(monthly.totals.expense)} icon="down" variant="danger" />
-        <StatCard title="Period Net" value={money(monthly.totals.net)} icon="wallet" variant={monthly.totals.net >= 0 ? 'primary' : 'warning'} />
+        <StatCard title="Period Income" value={money(totals.income)} icon="up" variant="success" />
+        <StatCard title="Period Expense" value={money(totals.expense)} icon="down" variant="danger" />
+        <StatCard title="Period Net" value={money(totals.net)} icon="wallet" variant={totals.net >= 0 ? 'primary' : 'warning'} />
       </section>
 
       <section className="two-columns">
@@ -81,23 +83,20 @@ function ReportsPage() {
           <div className="card-header">
             <h3>By Category ({pieType})</h3>
             <div className="period-tabs">
-              {['expense', 'income'].map((t) => (
-                <button key={t} className={`tab-btn btn-sm ${pieType === t ? 'active' : ''}`} onClick={() => setPieType(t)}>
-                  {t[0].toUpperCase() + t.slice(1)}
-                </button>
-              ))}
+              <button className={`tab-btn btn-sm ${pieType === 'expense' ? 'active' : ''}`} onClick={() => setPieType('expense')}>Expense</button>
+              <button className={`tab-btn btn-sm ${pieType === 'income' ? 'active' : ''}`} onClick={() => setPieType('income')}>Income</button>
             </div>
           </div>
 
-          <ChartCanvas draw={drawPieChart} data={{ items: categoryData.categories, center: money(categoryData.grandTotal) }} height={240} />
+          <ChartCanvas draw={drawPieChart} data={{ items: categoryReport.categories, center: money(categoryReport.grandTotal) }} height={240} />
 
           <ul className="legend-list">
-            {categoryData.categories.map((c) => (
-              <li key={c.id}>
-                <span className="legend-dot" style={{ background: c.color }} />
-                <span className="legend-name">{c.icon} {c.name}</span>
-                <strong>{money(c.total)}</strong>
-                <small className="text-muted">({c.percent}%)</small>
+            {categoryReport.categories.map((category) => (
+              <li key={category.id}>
+                <span className="legend-dot" style={{ background: category.color }} />
+                <span className="legend-name">{category.icon} {category.name}</span>
+                <strong>{money(category.total)}</strong>
+                <small className="text-muted">({category.percent}%)</small>
               </li>
             ))}
           </ul>
@@ -112,7 +111,7 @@ function ReportsPage() {
               <span className="legend-dot" style={{ background: '#e5604d' }} /> Expense
             </small>
           </div>
-          <ChartCanvas draw={drawBarChart} data={monthly.months} height={280} />
+          <ChartCanvas draw={drawBarChart} data={monthlyReport.months} height={280} />
         </div>
       </section>
 
@@ -122,10 +121,10 @@ function ReportsPage() {
           <h3>Monthly Net Savings Trend</h3>
           <small className="text-muted">Income minus expenses per month</small>
         </div>
-        <ChartCanvas draw={drawLineChart} data={monthly.months} height={240} />
+        <ChartCanvas draw={drawLineChart} data={monthlyReport.months} height={240} />
       </div>
     </div>
   );
-}
+};
 
 export default ReportsPage;

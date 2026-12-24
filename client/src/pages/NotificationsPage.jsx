@@ -1,71 +1,77 @@
 /**
- * Bildirim merkezi: bütçe uyarıları, hedef aşamaları, fatura hatırlatmaları ve sistem
- * mesajları; tümü/okunmamış filtresi, okundu işaretleme ve silme.
+ * NotificationsPage.jsx – bildirim merkezi.
+ *
+ *  Listele          : GET    /notifications
+ *  Okundu işaretle  : PATCH  /notifications/:id/read
+ *  Hepsi okundu     : PATCH  /notifications/read-all
+ *  Sil              : DELETE /notifications/:id
+ *
+ * PROPS: setUnreadCount(sayı) – menüdeki sayacı günceller
  */
-import { useCallback, useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import Icon from '../components/Icon.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-// Bildirim türüne göre [ikon adı, renk sınıfı]
+// Bildirim türüne göre ikon ve renk
 const TYPE_STYLES = {
-  budget: ['warning', 'pill-warning'],
-  goal: ['goals', 'pill-success'],
-  bill: ['bills', 'pill-danger'],
-  system: ['bell', 'pill-neutral'],
+  budget: { icon: 'warning', className: 'pill-warning' },
+  goal: { icon: 'goals', className: 'pill-success' },
+  bill: { icon: 'bills', className: 'pill-danger' },
+  system: { icon: 'bell', className: 'pill-neutral' },
 };
 
-// Props: setUnreadCount(sayı) – menüdeki bildirim sayacını günceller
-function NotificationsPage({ setUnreadCount }) {
+const NotificationsPage = (props) => {
   const toast = useToast();
-  const [items, setItems] = useState(null); // null = yükleniyor
-  const [filter, setFilter] = useState('all');
+  const [notifications, setNotifications] = useState(null); // null = yükleniyor
+  const [filter, setFilter] = useState('all'); // 'all' veya 'unread'
 
-  const load = useCallback(() => {
+  // ---------- LİSTELE (GET) ----------
+  const loadNotifications = () => {
     api
       .get('/notifications')
       .then((data) => {
-        setItems(data.notifications);
-        setUnreadCount(data.unreadCount);
+        setNotifications(data.notifications);
+        props.setUnreadCount(data.unreadCount);
       })
-      .catch((err) => toast.error(err.message));
-  }, [setUnreadCount, toast]);
-
-  useEffect(load, [load]);
-
-  const markRead = async (id) => {
-    try {
-      await api.patch(`/notifications/${id}/read`);
-      load();
-    } catch (err) {
-      toast.error(err.message);
-    }
+      .catch((error) => toast.error(error.message));
   };
 
-  const markAllRead = async () => {
-    try {
-      await api.patch('/notifications/read-all');
-      toast.success('All notifications marked as read.');
-      load();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  // ---------- OKUNDU (PATCH) ----------
+  const markReadHandler = (id) => {
+    api
+      .patch(`/notifications/${id}/read`)
+      .then(() => loadNotifications())
+      .catch((error) => toast.error(error.message));
   };
 
-  const remove = async (id) => {
-    try {
-      await api.delete(`/notifications/${id}`);
-      load();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  const markAllReadHandler = () => {
+    api
+      .patch('/notifications/read-all')
+      .then(() => {
+        toast.success('All notifications marked as read.');
+        loadNotifications();
+      })
+      .catch((error) => toast.error(error.message));
   };
 
-  if (!items) return <p className="text-muted">Loading...</p>;
+  // ---------- SİL (DELETE) ----------
+  const deleteHandler = (id) => {
+    api
+      .delete(`/notifications/${id}`)
+      .then(() => loadNotifications())
+      .catch((error) => toast.error(error.message));
+  };
 
-  const unreadCount = items.filter((n) => !n.is_read).length;
-  const visible = filter === 'unread' ? items.filter((n) => !n.is_read) : items;
+  if (!notifications) return <p className="text-muted">Loading...</p>;
+
+  const unreadList = notifications.filter((item) => !item.is_read);
+  const visibleList = filter === 'unread' ? unreadList : notifications;
 
   return (
     <div className="stack">
@@ -74,20 +80,17 @@ function NotificationsPage({ setUnreadCount }) {
           <h2>Notifications</h2>
           <p className="text-muted">Budget alerts, goal milestones and upcoming bill reminders.</p>
         </div>
-        <Button variant="secondary" disabled={unreadCount === 0} onClick={markAllRead}>
-          <Icon name="check" size={16} /> Mark all as read ({unreadCount})
+        <Button variant="secondary" disabled={unreadList.length === 0} onClick={markAllReadHandler}>
+          <Icon name="check" size={16} /> Mark all as read ({unreadList.length})
         </Button>
       </div>
 
       <div className="period-tabs">
-        {['all', 'unread'].map((tab) => (
-          <button key={tab} className={`tab-btn ${filter === tab ? 'active' : ''}`} onClick={() => setFilter(tab)}>
-            {tab === 'all' ? `All (${items.length})` : `Unread (${unreadCount})`}
-          </button>
-        ))}
+        <button className={`tab-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>All ({notifications.length})</button>
+        <button className={`tab-btn ${filter === 'unread' ? 'active' : ''}`} onClick={() => setFilter('unread')}>Unread ({unreadList.length})</button>
       </div>
 
-      {visible.length === 0 ? (
+      {visibleList.length === 0 ? (
         <div className="card empty-state">
           <p className="text-muted">
             {filter === 'unread' ? 'No unread notifications. You are all caught up!' : 'No notifications yet.'}
@@ -96,30 +99,31 @@ function NotificationsPage({ setUnreadCount }) {
       ) : (
         <div className="card table-card">
           <ul className="item-list notif-list">
-            {visible.map((n) => (
-              <li key={n.id} className={n.is_read ? '' : 'notif-unread'}>
-                <span className={`cat-badge ${(TYPE_STYLES[n.type] || TYPE_STYLES.system)[1]}`}>
-                  <Icon name={(TYPE_STYLES[n.type] || TYPE_STYLES.system)[0]} />
-                </span>
-                <div className="item-info">
-                  <strong>{n.message}</strong>
-                  <small className="text-muted">{n.type} · {n.created_at}</small>
-                </div>
-                <div className="nowrap">
-                  {!n.is_read && (
-                    <>
-                      <Button variant="secondary" className="btn-sm" onClick={() => markRead(n.id)}>Mark read</Button>{' '}
-                    </>
-                  )}
-                  <button className="icon-btn danger" title="Delete" aria-label="Delete notification" onClick={() => remove(n.id)}><Icon name="trash" size={16} /></button>
-                </div>
-              </li>
-            ))}
+            {visibleList.map((item) => {
+              const style = TYPE_STYLES[item.type] || TYPE_STYLES.system;
+              return (
+                <li key={item.id} className={item.is_read ? '' : 'notif-unread'}>
+                  <span className={`cat-badge ${style.className}`}><Icon name={style.icon} /></span>
+                  <div className="item-info">
+                    <strong>{item.message}</strong>
+                    <small className="text-muted">{item.type} · {item.created_at}</small>
+                  </div>
+                  <div className="nowrap">
+                    {!item.is_read && (
+                      <>
+                        <Button variant="secondary" className="btn-sm" onClick={() => markReadHandler(item.id)}>Mark read</Button>{' '}
+                      </>
+                    )}
+                    <button className="icon-btn danger" title="Delete" aria-label="Delete notification" onClick={() => deleteHandler(item.id)}><Icon name="trash" size={16} /></button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
     </div>
   );
-}
+};
 
 export default NotificationsPage;

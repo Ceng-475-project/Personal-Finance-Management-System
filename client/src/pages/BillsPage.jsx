@@ -1,8 +1,13 @@
 /**
- * Faturalar sayfası: özet kartları, ödenmiş/ödenmemiş sekmeleri, gecikme etiketleri,
- * "ödendi" işlemi (gider kaydı açar, tekrarlayan faturayı planlar) ve ekle/sil/düzenle.
+ * BillsPage.jsx – faturalar sayfası.
+ *
+ *  Listele  : GET    /bills
+ *  Ekle     : POST   /bills
+ *  Güncelle : PUT    /bills/:id
+ *  Ödendi   : PATCH  /bills/:id/pay  (gider kaydı açar, tekrarlayan faturayı planlar)
+ *  Sil      : DELETE /bills/:id
  */
-import { useCallback, useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../api/apiClient.js';
 import Button from '../components/Button.jsx';
 import Icon from '../components/Icon.jsx';
@@ -13,95 +18,109 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { daysUntil, formatCurrency, formatDate } from '../utils/formatters.js';
 
-/** Ödeme durumu ve kalan güne göre satırdaki durum etiketi. */
-function billStatus(bill, reminderDays) {
+// Ödeme durumu ve kalan güne göre satırdaki etiket
+const getBillStatus = (bill, reminderDays) => {
   if (bill.is_paid) return { className: 'pill-success', text: 'Paid' };
   const days = daysUntil(bill.due_date);
   if (days < 0) return { className: 'pill-danger', text: `Overdue (${-days}d)` };
   if (days === 0) return { className: 'pill-warning', text: 'Due today' };
   if (days <= reminderDays) return { className: 'pill-warning', text: `Due in ${days}d` };
   return { className: 'pill-neutral', text: 'Upcoming' };
-}
+};
 
-function BillsPage() {
+const BillsPage = () => {
   const { user } = useAuth();
   const toast = useToast();
 
   const [bills, setBills] = useState(null); // null = yükleniyor
-  const [reminderDays, setReminderDays] = useState(3);
+  const [reminderDays, setReminderDays] = useState(3); // kaç gün kala uyarılacak
   const [categories, setCategories] = useState([]);
-  const [tab, setTab] = useState('unpaid');
+  const [activeTab, setActiveTab] = useState('unpaid');
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingBill, setEditingBill] = useState(null);
+  const [deletingBill, setDeletingBill] = useState(null);
 
-  const loadBills = useCallback(() => {
+  // ---------- LİSTELE (GET) ----------
+  const loadBills = () => {
     api
       .get('/bills')
       .then((data) => {
         setBills(data.bills);
         setReminderDays(data.reminderDays);
       })
-      .catch((err) => toast.error(err.message));
-  }, [toast]);
+      .catch((error) => toast.error(error.message));
+  };
 
-  useEffect(loadBills, [loadBills]);
   useEffect(() => {
+    loadBills();
+
     api
       .get('/categories')
-      .then((data) => setCategories(data.categories.filter((c) => c.type === 'expense')))
-      .catch((err) => toast.error(err.message));
-  }, [toast]);
+      .then((data) => setCategories(data.categories.filter((category) => category.type === 'expense')))
+      .catch((error) => toast.error(error.message));
+  }, []);
 
-  const openForm = (bill = null) => {
-    setEditing(bill);
-    setFormOpen(true);
+  const openFormHandler = (bill = null) => {
+    setEditingBill(bill);
+    setIsFormOpen(true);
   };
 
-  const handleSave = async (payload) => {
-    try {
-      if (editing) await api.put(`/bills/${editing.id}`, payload);
-      else await api.post('/bills', payload);
-      toast.success(editing ? 'Bill updated.' : 'Bill added.');
-      setFormOpen(false);
-      loadBills();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // ---------- EKLE (POST) veya GÜNCELLE (PUT) ----------
+  const saveBillHandler = (billData) => {
+    const request = editingBill ? api.put(`/bills/${editingBill.id}`, billData) : api.post('/bills', billData);
+
+    return request
+      .then(() => {
+        toast.success(editingBill ? 'Bill updated.' : 'Bill added.');
+        setIsFormOpen(false);
+        loadBills();
+      })
+      .catch((error) => toast.error(error.message));
   };
 
-  const handleMarkPaid = async (bill) => {
-    try {
-      const res = await api.patch(`/bills/${bill.id}/pay`);
-      toast.success(`"${bill.title}" marked as paid and recorded as an expense.`);
-      if (res.nextBill) toast.info(`Next ${bill.recurrence} bill scheduled for ${formatDate(res.nextBill.due_date)}.`);
-      res.alerts?.forEach((msg) => toast.warning(msg));
-      loadBills();
-    } catch (err) {
-      toast.error(err.message);
-    }
+  // ---------- ÖDENDİ İŞARETLE (PATCH) ----------
+  const markPaidHandler = (bill) => {
+    api
+      .patch(`/bills/${bill.id}/pay`)
+      .then((data) => {
+        toast.success(`"${bill.title}" marked as paid and recorded as an expense.`);
+        if (data.nextBill) toast.info(`Next ${bill.recurrence} bill scheduled for ${formatDate(data.nextBill.due_date)}.`);
+        if (data.alerts) data.alerts.forEach((message) => toast.warning(message));
+        loadBills();
+      })
+      .catch((error) => toast.error(error.message));
   };
 
-  const handleDelete = async () => {
-    try {
-      await api.delete(`/bills/${deleteTarget.id}`);
-      toast.success('Bill deleted.');
-      loadBills();
-    } catch (err) {
-      toast.error(err.message);
-    }
-    setDeleteTarget(null);
+  // ---------- SİL (DELETE) ----------
+  const deleteBillHandler = () => {
+    api
+      .delete(`/bills/${deletingBill.id}`)
+      .then(() => {
+        toast.success('Bill deleted.');
+        loadBills();
+      })
+      .catch((error) => toast.error(error.message))
+      .finally(() => setDeletingBill(null));
   };
 
   if (!bills) return <p className="text-muted">Loading...</p>;
 
   // Özet kartları ve sekme filtresi için hesaplar
-  const unpaid = bills.filter((b) => !b.is_paid);
-  const dueSoonCount = unpaid.filter((b) => daysUntil(b.due_date) <= reminderDays).length;
-  const unpaidTotal = unpaid.reduce((sum, b) => sum + b.amount, 0);
-  const visible = tab === 'all' ? bills : tab === 'unpaid' ? unpaid : bills.filter((b) => b.is_paid);
-  const money = (v) => formatCurrency(v, user.currency);
+  const unpaidBills = bills.filter((bill) => !bill.is_paid);
+  const paidBills = bills.filter((bill) => bill.is_paid);
+  const dueSoonCount = unpaidBills.filter((bill) => daysUntil(bill.due_date) <= reminderDays).length;
+  // Ödenmemiş faturaların toplamı: her faturanın tutarı tek tek eklenir
+  let unpaidTotal = 0;
+  unpaidBills.forEach((bill) => {
+    unpaidTotal += bill.amount;
+  });
+
+  let visibleBills = bills; // "all" sekmesi
+  if (activeTab === 'unpaid') visibleBills = unpaidBills;
+  if (activeTab === 'paid') visibleBills = paidBills;
+
+  const money = (value) => formatCurrency(value, user.currency);
 
   return (
     <div className="stack">
@@ -110,24 +129,24 @@ function BillsPage() {
           <h2>Bills</h2>
           <p className="text-muted">Track upcoming bills, mark them paid and auto-schedule recurring payments.</p>
         </div>
-        <Button onClick={() => openForm()}><Icon name="plus" size={16} /> Add bill</Button>
+        <Button onClick={() => openFormHandler()}>
+          <Icon name="plus" size={16} /> Add bill
+        </Button>
       </div>
 
       <section className="stat-grid three">
-        <StatCard title="Unpaid Total" value={money(unpaidTotal)} subtitle={`${unpaid.length} unpaid bill(s)`} icon="wallet" variant="danger" />
+        <StatCard title="Unpaid Total" value={money(unpaidTotal)} subtitle={`${unpaidBills.length} unpaid bill(s)`} icon="wallet" variant="danger" />
         <StatCard title={`Due Soon (≤${reminderDays}d)`} value={dueSoonCount} subtitle="Overdue or approaching" icon="warning" variant={dueSoonCount > 0 ? 'warning' : 'primary'} />
-        <StatCard title="Paid Bills" value={bills.length - unpaid.length} icon="check" variant="success" />
+        <StatCard title="Paid Bills" value={paidBills.length} icon="check" variant="success" />
       </section>
 
       <div className="period-tabs">
-        {['unpaid', 'paid', 'all'].map((key) => (
-          <button key={key} className={`tab-btn ${tab === key ? 'active' : ''}`} onClick={() => setTab(key)}>
-            {key[0].toUpperCase() + key.slice(1)}
-          </button>
-        ))}
+        <button className={`tab-btn ${activeTab === 'unpaid' ? 'active' : ''}`} onClick={() => setActiveTab('unpaid')}>Unpaid</button>
+        <button className={`tab-btn ${activeTab === 'paid' ? 'active' : ''}`} onClick={() => setActiveTab('paid')}>Paid</button>
+        <button className={`tab-btn ${activeTab === 'all' ? 'active' : ''}`} onClick={() => setActiveTab('all')}>All</button>
       </div>
 
-      {visible.length === 0 ? (
+      {visibleBills.length === 0 ? (
         <div className="card empty-state">
           <p className="text-muted">No bills in this list.</p>
         </div>
@@ -139,8 +158,8 @@ function BillsPage() {
                 <tr><th>Bill</th><th>Due Date</th><th>Recurrence</th><th>Status</th><th className="text-right">Amount</th><th className="text-right">Actions</th></tr>
               </thead>
               <tbody>
-                {visible.map((bill) => {
-                  const status = billStatus(bill, reminderDays);
+                {visibleBills.map((bill) => {
+                  const status = getBillStatus(bill, reminderDays);
                   return (
                     <tr key={bill.id}>
                       <td><strong>{bill.category_icon || '🧾'} {bill.title}</strong></td>
@@ -151,11 +170,11 @@ function BillsPage() {
                       <td className="text-right nowrap">
                         {!bill.is_paid && (
                           <>
-                            <Button variant="secondary" className="btn-sm" onClick={() => handleMarkPaid(bill)}><Icon name="check" size={14} /> Mark paid</Button>{' '}
-                            <button className="icon-btn" title="Edit" aria-label="Edit bill" onClick={() => openForm(bill)}><Icon name="edit" size={16} /></button>
+                            <Button variant="secondary" className="btn-sm" onClick={() => markPaidHandler(bill)}><Icon name="check" size={14} /> Mark paid</Button>{' '}
+                            <button className="icon-btn" title="Edit" aria-label="Edit bill" onClick={() => openFormHandler(bill)}><Icon name="edit" size={16} /></button>
                           </>
                         )}
-                        <button className="icon-btn danger" title="Delete" aria-label="Delete bill" onClick={() => setDeleteTarget(bill)}><Icon name="trash" size={16} /></button>
+                        <button className="icon-btn danger" title="Delete" aria-label="Delete bill" onClick={() => setDeletingBill(bill)}><Icon name="trash" size={16} /></button>
                       </td>
                     </tr>
                   );
@@ -166,19 +185,18 @@ function BillsPage() {
         </div>
       )}
 
-      <BillFormModal open={formOpen} initialData={editing} categories={categories} onSave={handleSave} onClose={() => setFormOpen(false)} />
-
+      <BillFormModal open={isFormOpen} initialData={editingBill} categories={categories} onSave={saveBillHandler} onClose={() => setIsFormOpen(false)} />
       <ConfirmModal
-        open={Boolean(deleteTarget)}
+        open={Boolean(deletingBill)}
         danger
         title="Delete bill?"
-        message={`Are you sure you want to delete "${deleteTarget?.title}"?`}
+        message={`Are you sure you want to delete "${deletingBill ? deletingBill.title : ''}"?`}
         confirmText="Delete"
-        onConfirm={handleDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onConfirm={deleteBillHandler}
+        onCancel={() => setDeletingBill(null)}
       />
     </div>
   );
-}
+};
 
 export default BillsPage;

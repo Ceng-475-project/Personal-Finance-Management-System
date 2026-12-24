@@ -1,13 +1,17 @@
 /**
- * Reusable button.
- * Props: variant ('primary' | 'secondary' | 'danger'), loading, plus any normal <button> attribute.
+ * Button.jsx – bütün uygulamada kullanılan buton.
+ * PROPS: variant ('primary' | 'secondary' | 'danger'), loading, className, children
  */
-function Button({ variant = 'primary', loading = false, className = '', children, ...rest }) {
+import React from 'react';
+
+const Button = (props) => {
+  const { variant = 'primary', loading = false, className = '', children, ...buttonProps } = props;
+
   return (
-    <button className={`btn btn-${variant} ${className}`} {...rest} disabled={loading || rest.disabled}>
+    <button className={`btn btn-${variant} ${className}`} {...buttonProps} disabled={loading || buttonProps.disabled}>
       {loading ? 'Please wait...' : children}
     </button>
   );
-}
+};
 
 export default Button;

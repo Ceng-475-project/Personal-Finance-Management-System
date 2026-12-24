@@ -48,7 +48,10 @@ function drawEmptyMessage(ctx, width, height, text = 'No data for this period') 
 // data: { items: kategori toplamları, center: halkanın ortasına yazılacak toplam }
 export function drawPieChart(canvas, { items = [], center = '' } = {}) {
   const { ctx, width, height } = setupCanvas(canvas);
-  const total = items.reduce((s, item) => s + item.total, 0);
+  let total = 0;
+  items.forEach((item) => {
+    total += item.total;
+  });
   if (!items.length || total <= 0) return drawEmptyMessage(ctx, width, height);
 
   const cx = width / 2;
