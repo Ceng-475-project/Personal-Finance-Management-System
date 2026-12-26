@@ -1,0 +1,243 @@
+/* Birçok sayfanın ortak kullandığı stiller: kartlar, tablolar, etiketler, sekmeler */
+/* Bütün beyaz kutuların ortak görünümü */
+.card {
+  padding: 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.card-header, .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.page-header {
+  margin-bottom: 0;
+}
+.header-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.empty-text {
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+/* Özet kartları: repeat(4, 1fr) = eşit genişlikte 4 sütun */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+}
+.stat-grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.2rem 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.stat-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #eeece4;
+  color: var(--primary);
+}
+.stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+.stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+.stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+.stat-primary .stat-icon {
+  background: #eafabc;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.cents {
+  font-size: 0.62em;
+  color: var(--muted);
+}
+.two-columns {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 1.1rem;
+  align-items: start;
+}
+.two-columns.equal {
+  grid-template-columns: 1fr 1fr;
+}
+.item-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.item-list li:last-child {
+  border-bottom: 0;
+}
+.item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.cat-badge {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eeece4;
+  font-size: 1.1rem;
+}
+.pill {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+.pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+.pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+.pill-neutral {
+  background: #eeece4;
+  color: #55605b;
+}
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+/* İşlem, fatura ve admin tabloları */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.data-table th, .data-table td {
+  padding: 0.7rem 0.55rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.data-table .text-right {
+  text-align: right;
+}
+.data-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+.period-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.tab-btn {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Küçük ekranlar */
+@media (max-width: 1350px) {
+  .two-columns, .two-columns.equal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Küçük ekranlar */
+@media (max-width: 1000px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .two-columns, .two-columns.equal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Küçük ekranlar */
+@media (max-width: 600px) {
+  .stat-grid, .stat-grid.three {
+    grid-template-columns: 1fr;
+  }
+}

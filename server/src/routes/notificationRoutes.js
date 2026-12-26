@@ -1,7 +1,7 @@
 /**
  * Notification routes (mounted at /api/notifications)
  *
- *  GET    /          – list the user's notifications (and generate due-bill reminders)
+ *  GET    /          – list the user's notifications (due-bill reminders are created at login and when a bill is added)
  *  PATCH  /read-all  – mark all notifications as read
  *  PATCH  /:id/read  – mark one notification as read
  *  DELETE /:id       – delete one notification

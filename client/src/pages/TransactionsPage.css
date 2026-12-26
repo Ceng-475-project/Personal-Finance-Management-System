@@ -1,0 +1,127 @@
+/* Transactions sayfası: filtreler, sayfalama, ay seçimi, kategori penceresi */
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 0.6rem;
+  align-items: center;
+}
+.cat-pill {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.1rem;
+}
+.pages {
+  display: flex;
+  gap: 0.35rem;
+}
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+.page-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: #eeece4;
+}
+.type-btn {
+  padding: 0.55rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+.type-btn.active-expense {
+  background: var(--surface);
+  color: var(--danger);
+}
+.type-btn.active-income {
+  background: var(--surface);
+  color: var(--success);
+}
+.category-form {
+  display: grid;
+  grid-template-columns: 1fr 110px 56px 46px auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+.icon-input {
+  text-align: center;
+}
+.category-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.category-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+/* Transactions sayfasındaki ay seçimi */
+.month-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.month-select select {
+  width: 220px;
+}
+
+/* Küçük ekranlar */
+@media (max-width: 1000px) {
+  .filters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Küçük ekranlar */
+@media (max-width: 600px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .category-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}

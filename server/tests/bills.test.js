@@ -65,6 +65,16 @@ describe('Bills API', () => {
       })
     ).body;
 
+    // Paying is blocked while the balance is not enough
+    const noMoney = await env.api('PATCH', `/bills/${bill.id}/pay`, { token });
+    assert.equal(noMoney.status, 400);
+
+    const salaryCat = (await env.api('GET', '/categories', { token })).body.categories.find((c) => c.name === 'Salary');
+    await env.api('POST', '/transactions', {
+      token,
+      body: { type: 'income', amount: 1000, category_id: salaryCat.id, date: '2026-12-01', description: 'Pay' },
+    });
+
     const paid = await env.api('PATCH', `/bills/${bill.id}/pay`, { token });
     assert.equal(paid.status, 200);
     assert.equal(paid.body.bill.is_paid, true);
@@ -80,5 +90,14 @@ describe('Bills API', () => {
     const txs = await env.api('GET', '/transactions?search=Electricity', { token });
     assert.equal(txs.body.transactions.length, 1);
     assert.equal(txs.body.transactions[0].amount, 900);
+
+    // Undo: the bill is unpaid again, the expense and the next bill are removed
+    const undone = await env.api('PATCH', `/bills/${bill.id}/unpay`, { token });
+    assert.equal(undone.status, 200);
+    assert.equal(undone.body.bill.is_paid, false);
+    const after = await env.api('GET', '/transactions?search=Electricity', { token });
+    assert.equal(after.body.transactions.length, 0);
+    const bills = (await env.api('GET', '/bills', { token })).body.bills;
+    assert.equal(bills.filter((b) => b.title === 'Electricity').length, 1);
   });
 });

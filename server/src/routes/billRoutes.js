@@ -7,6 +7,7 @@
  *  DELETE /:id     – delete a bill
  *  PATCH  /:id/pay – mark a bill as paid, record an expense transaction,
  *                    and schedule the next bill if it is recurring
+ *  PATCH  /:id/unpay – undo a payment made by mistake
  */
 import { Router } from 'express';
 import db, { transaction } from '../db/database.js';
@@ -21,6 +22,20 @@ router.use(requireAuth);
 
 const RECURRENCES = ['none', 'monthly', 'yearly'];
 const today = () => new Date().toLocaleDateString('en-CA');
+
+/** The user's current balance: all income minus all expenses. */
+const getBalance = (userId) =>
+  round2(
+    db.prepare("SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE -amount END), 0) AS total FROM transactions WHERE user_id = ?")
+      .get(userId).total
+  );
+
+/** Total amount of the bills paid in the current month (from their expense records). */
+const getPaidThisMonth = (userId) =>
+  round2(
+    db.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM transactions WHERE user_id = ? AND description LIKE 'Bill payment:%' AND substr(date, 1, 7) = ?")
+      .get(userId, today().slice(0, 7)).total
+  );
 
 const SELECT_BILL = `SELECT b.id, b.category_id, b.title, b.amount, b.due_date, b.recurrence, b.is_paid,
                             c.name AS category_name, c.icon AS category_icon, c.color AS category_color
@@ -69,6 +84,7 @@ router.get('/', (req, res) => {
 
   res.json({
     bills: rows.map((b) => ({ ...b, is_paid: Boolean(b.is_paid) })),
+    paidThisMonth: getPaidThisMonth(req.user.id),
     reminderDays: Number(getSetting('bill_reminder_days', '3')),
   });
 });
@@ -109,6 +125,12 @@ router.patch('/:id/pay', (req, res) => {
   if (!bill) throw httpError(404, 'Bill not found');
   if (bill.is_paid) throw httpError(409, 'This bill is already marked as paid');
 
+  // A bill cannot be paid if there is not enough money
+  const balance = getBalance(req.user.id);
+  if (bill.amount > balance) {
+    throw httpError(400, `Not enough balance. Your balance is ${balance.toFixed(2)} and this bill is ${bill.amount.toFixed(2)}.`);
+  }
+
   const paidDate = today();
 
   const result = transaction(() => {
@@ -142,6 +164,36 @@ router.patch('/:id/pay', (req, res) => {
   });
 
   res.json(result);
+});
+
+// Undo a payment made by mistake: the bill becomes unpaid again,
+// its expense record and the automatically created next bill are removed.
+router.patch('/:id/unpay', (req, res) => {
+  const id = Number(req.params.id);
+  const bill = findOne(id, req.user.id);
+  if (!bill) throw httpError(404, 'Bill not found');
+  if (!bill.is_paid) throw httpError(409, 'This bill is not paid yet');
+
+  const next =
+    bill.recurrence === 'none'
+      ? null
+      : db
+          .prepare('SELECT id, is_paid FROM bills WHERE user_id = ? AND title = ? AND recurrence = ? AND due_date = ?')
+          .get(req.user.id, bill.title, bill.recurrence, nextDueDate(bill.due_date, bill.recurrence));
+  if (next?.is_paid) throw httpError(409, 'The next bill is already paid. Undo that payment first.');
+
+  transaction(() => {
+    db.prepare('UPDATE bills SET is_paid = 0 WHERE id = ?').run(id);
+    if (next) db.prepare('DELETE FROM bills WHERE id = ?').run(next.id);
+    db.prepare(
+      `DELETE FROM transactions WHERE id = (
+         SELECT id FROM transactions WHERE user_id = ? AND type = 'expense' AND description = ? AND amount = ?
+         ORDER BY id DESC LIMIT 1)`
+    ).run(req.user.id, `Bill payment: ${bill.title}`, bill.amount);
+  });
+
+  const updated = findOne(id, req.user.id);
+  res.json({ bill: { ...updated, is_paid: Boolean(updated.is_paid) } });
 });
 
 export default router;

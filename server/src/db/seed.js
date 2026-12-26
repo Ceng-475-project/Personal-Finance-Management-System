@@ -5,7 +5,7 @@
  *  seedDatabase() is also called automatically on the first server start (empty database).
  *
  * Demo accounts (password for all: Password123)
- *   admin@fintrack.com / moderator@fintrack.com / user@fintrack.com (has 6 months of data)
+ *   admin@fintrack.com / moderator@fintrack.com / user@fintrack.com (has 12 months of data)
  */
 import bcrypt from 'bcryptjs';
 import db, { initSchema, transaction } from './database.js';
@@ -91,6 +91,65 @@ function addTransactions(userId, cat, salary) {
   insert.run(userId, cat['Travel'], 'expense', 12500, 'Summer holiday', daysFromToday(-95));
 }
 
+/**
+ * Demo User verileri. Her ay aynı: gelir 40.000, gider 17.500, kalan 22.500.
+ * 12 ay olduğu için toplam bakiye 270.000 olur.
+ */
+export function addDemoUserData(userId, cat) {
+  const insert = db.prepare(
+    'INSERT INTO transactions (user_id, category_id, type, amount, description, date) VALUES (?, ?, ?, ?, ?, ?)'
+  );
+  const today = new Date();
+  // [tür, kategori, tutar, açıklama, ayın günü]
+  const MONTHLY = [
+    ['income', 'Salary', 40000, 'Salary', 1],
+    ['expense', 'Rent', 10000, 'House rent', 2],
+    ['expense', 'Groceries', 4000, 'Groceries', 5],
+    ['expense', 'Transportation', 1000, 'Transport', 8],
+    ['expense', 'Bills & Utilities', 1000, 'Bills', 10],
+    ['expense', 'Dining Out', 1000, 'Restaurant', 15],
+    ['expense', 'Entertainment', 500, 'Cinema', 20],
+  ];
+
+  for (let back = 11; back >= 0; back--) {
+    const month = today.getMonth() - back;
+    // bu ay için tarih bugünü geçmez
+    const lastDay = back === 0 ? today.getDate() : 28;
+    for (const [type, category, amount, description, day] of MONTHLY) {
+      insert.run(userId, cat[category], type, amount, description, toISO(new Date(today.getFullYear(), month, Math.min(day, lastDay))));
+    }
+  }
+
+  // Bütçeler: biri güvenli, biri sınıra yakın, biri aşılmış
+  const insertBudget = db.prepare('INSERT INTO budgets (user_id, category_id, period, amount) VALUES (?, ?, ?, ?)');
+  insertBudget.run(userId, cat['Transportation'], 'monthly', 2000); // %50
+  insertBudget.run(userId, cat['Groceries'], 'monthly', 5000); // %80
+  insertBudget.run(userId, cat['Dining Out'], 'monthly', 800); // %125
+
+  const insertGoal = db.prepare('INSERT INTO goals (user_id, title, target_amount, current_amount, deadline, icon, status) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const insertContribution = db.prepare("INSERT INTO goal_contributions (goal_id, amount, note, date) VALUES (?, ?, 'Saving', ?)");
+  for (const [title, target, saved, deadline, icon] of [
+    ['Summer Vacation', 20000, 5000, 180, '🏖️'],
+    ['New Laptop', 10000, 10000, 30, '💻'],
+  ]) {
+    const goalId = insertGoal.run(userId, title, target, saved, daysFromToday(deadline), icon, saved >= target ? 'completed' : 'active').lastInsertRowid;
+    insertContribution.run(goalId, saved, daysFromToday(-30));
+  }
+
+  const insertBill = db.prepare('INSERT INTO bills (user_id, category_id, title, amount, due_date, recurrence) VALUES (?, ?, ?, ?, ?, ?)');
+  for (const [category, title, amount, due] of [
+    ['Bills & Utilities', 'Electricity bill', 500, 2],
+    ['Bills & Utilities', 'Internet', 300, 4],
+    ['Entertainment', 'Netflix', 200, 5],
+    ['Bills & Utilities', 'Water bill', 200, 5],
+  ]) {
+    insertBill.run(userId, cat[category], title, amount, daysFromToday(due), 'monthly');
+  }
+
+  db.prepare("INSERT INTO notifications (user_id, type, message) VALUES (?, 'budget', ?)")
+    .run(userId, 'You exceeded your monthly Dining Out budget: 1000.00 of 800.00 spent.');
+}
+
 /** Inserts all demo data into an empty schema. */
 export function seedDatabase() {
   transaction(() => {
@@ -112,50 +171,11 @@ export function seedDatabase() {
     }
     cat.Pets = Number(insertCategory.run(demoId, 'Pets', 'expense', '#a16207', '🐶').lastInsertRowid);
 
-    // transactions
-    addTransactions(demoId, cat, 45000);
+    // Demo User: sade ve yuvarlak rakamlar. Elif: ikinci kullanıcının örnek verisi
+    addDemoUserData(demoId, cat);
     addTransactions(ids['elif@fintrack.com'], cat, 60000);
-    db.prepare("INSERT INTO transactions (user_id, category_id, type, amount, description, date) VALUES (?, ?, 'expense', 850, 'Cat food', ?)")
-      .run(demoId, cat.Pets, daysFromToday(-3));
 
-    // budgets: [category, period, amount] – Dining Out is over its limit, so the warning demo works
-    const insertBudget = db.prepare('INSERT INTO budgets (user_id, category_id, period, amount) VALUES (?, ?, ?, ?)');
-    for (const [name, period, amount] of [['Groceries', 'monthly', 5000], ['Dining Out', 'monthly', 1500], ['Transportation', 'monthly', 2500], ['Entertainment', 'monthly', 1000], ['Travel', 'yearly', 30000]]) {
-      insertBudget.run(demoId, cat[name], period, amount);
-    }
-
-    // goals: [title, target, contributions, deadline in days, icon]
-    const insertGoal = db.prepare('INSERT INTO goals (user_id, title, target_amount, current_amount, deadline, icon, status) VALUES (?, ?, ?, ?, ?, ?, ?)');
-    const insertContribution = db.prepare("INSERT INTO goal_contributions (goal_id, amount, note, date) VALUES (?, ?, 'Monthly saving', ?)");
-    for (const [title, target, parts, deadline, icon] of [
-      ['Summer Vacation', 40000, [5000, 4000, 3000], 180, '🏖️'],
-      ['Emergency Fund', 100000, [20000, 10000, 5000], 365, '🛟'],
-      ['New Laptop', 25000, [10000, 10000, 5000], -10, '💻'], // reached its target -> completed
-    ]) {
-      const current = parts.reduce((sum, p) => sum + p, 0);
-      const goalId = insertGoal.run(demoId, title, target, current, daysFromToday(deadline), icon, current >= target ? 'completed' : 'active').lastInsertRowid;
-      parts.forEach((amount, i) => insertContribution.run(goalId, amount, daysFromToday(-30 * (parts.length - i))));
-    }
-
-    // bills: [category, title, amount, due in days, recurrence, is_paid]
-    const insertBill = db.prepare('INSERT INTO bills (user_id, category_id, title, amount, due_date, recurrence, is_paid) VALUES (?, ?, ?, ?, ?, ?, ?)');
-    for (const [name, title, amount, due, recurrence, paid] of [
-      ['Bills & Utilities', 'Water bill', 320, -2, 'monthly', 0], // overdue
-      ['Bills & Utilities', 'Electricity bill', 1150, 2, 'monthly', 0], // due soon
-      ['Bills & Utilities', 'Internet', 450, 6, 'monthly', 0],
-      ['Entertainment', 'Netflix subscription', 230, 12, 'monthly', 0],
-      ['Rent', 'House rent', 14850, 20, 'monthly', 0],
-      ['Health', 'Health insurance', 6000, -20, 'yearly', 1],
-    ]) {
-      insertBill.run(demoId, cat[name], title, amount, daysFromToday(due), recurrence, paid);
-    }
-
-    // notifications, settings and one log entry
-    const insertNotification = db.prepare('INSERT INTO notifications (user_id, type, message, is_read) VALUES (?, ?, ?, ?)');
-    insertNotification.run(demoId, 'system', 'Welcome to FinTrack! Start by adding your first transaction.', 1);
-    insertNotification.run(demoId, 'goal', 'Great job! You completed your goal "New Laptop".', 0);
-    insertNotification.run(demoId, 'bill', 'Your bill "Water bill" is overdue.', 0);
-
+    // settings and one log entry
     const insertSetting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)');
     Object.entries(SETTINGS).forEach(([key, value]) => insertSetting.run(key, value));
 

@@ -1,0 +1,30 @@
+/*
+ * Bills sayfası.
+ * Buradaki kurallar .bills-page ile başladığı için YALNIZCA bu sayfayı değiştirir.
+ */
+
+/* Üstteki üç kart */
+.bills-page .stat-card {
+  background: var(--surface);
+}
+
+/* "Add bill" butonu (ve pencerelerdeki ana buton) */
+.bills-page .btn-primary {
+  background: var(--primary);
+}
+
+/* "Mark paid" ve "Undo" butonları */
+.bills-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Seçili sekme: Unpaid / Paid / All */
+.bills-page .tab-btn.active {
+  background: var(--primary);
+}
+
+/* Tablonun başlık satırı */
+.bills-page .data-table th {
+  background: var(--surface-alt);
+}

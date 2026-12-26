@@ -1,0 +1,25 @@
+/*
+ * Moderator paneli (AdminPage.js, moderatör girişi yaptığında).
+ * Buradaki kurallar .moderator-page ile başladığı için admin panelini değiştirmez.
+ */
+
+/* Overview'daki özet kartları */
+.moderator-page .stat-card {
+  background: var(--surface);
+}
+
+/* Seçili sekme: Overview / Users / Activity Log */
+.moderator-page .tab-btn.active {
+  background: var(--primary);
+}
+
+/* Tablo başlık satırı */
+.moderator-page .data-table th {
+  background: var(--surface-alt);
+}
+
+/* "Deactivate" / "Activate" butonu */
+.moderator-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+}

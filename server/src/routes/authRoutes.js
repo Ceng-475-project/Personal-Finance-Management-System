@@ -63,7 +63,7 @@ router.post(
 
     // Same message for "no user" and "wrong password" so attackers
     // cannot find out which emails are registered.
-    const valid = user && (await bcrypt.compare(password, user.password_hash));
+    const valid = user && (await bcrypt.compare(String(password), user.password_hash));
     if (!valid) throw httpError(401, 'Incorrect email or password');
 
     if (!user.is_active) {

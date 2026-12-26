@@ -1,0 +1,33 @@
+/* Admin paneli */
+.inline-select {
+  width: auto;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+}
+.checkbox-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.checkbox-row input {
+  width: auto;
+}
+/* Admin kullanıcı tablosundaki butonlar */
+.row-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+/* Admin ayarlar formundaki açıklama */
+.settings-note {
+  margin-bottom: 1rem;
+}

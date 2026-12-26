@@ -1,0 +1,42 @@
+.role-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.role-select__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.2rem;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.role-select__item:hover {
+  border-color: var(--primary);
+}
+
+.role-select__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+
+.role-select__item strong,
+.role-select__item small {
+  display: block;
+}
+
+.role-select__item small {
+  color: var(--muted);
+}

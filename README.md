@@ -9,7 +9,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 
 | Layer    | Technology                                                    |
 |----------|---------------------------------------------------------------|
-| Frontend | React 18 (Vite), plain CSS, vanilla JavaScript                |
+| Frontend | React 18 (Create React App), plain CSS, vanilla JavaScript                |
 | Backend  | Node.js, Express                                              |
 | Database | SQLite (Node's built-in `node:sqlite` module – no install)    |
 | Auth     | bcrypt password hashing + JWT                                 |
@@ -20,7 +20,6 @@ income, expenses, budgets, financial goals and upcoming bills.
 .
 ├── client/   # React application (UI)
 ├── server/   # Express REST API + SQLite database
-├── docs/     # project plan
 └── package.json  # helper scripts to run both together
 ```
 
@@ -46,7 +45,7 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `routes/categoryRoutes.js` | Default and custom categories (CRUD) |
 | `routes/budgetRoutes.js` | Monthly/yearly spending budgets with spent calculation |
 | `routes/goalRoutes.js` | Financial goals CRUD, contributions and milestone alerts |
-| `routes/billRoutes.js` | Bills CRUD + mark paid (records expense & repeats recurring bills) |
+| `routes/billRoutes.js` | Bills CRUD + mark paid (needs enough balance, records expense, repeats) + undo |
 | `routes/reportRoutes.js` | Category breakdown and monthly income/expense/net reports |
 | `routes/notificationRoutes.js` | List notifications, sync due-bill reminders, mark read, delete |
 | `routes/adminRoutes.js` | Admin/Moderator analytics, user management, settings and logs |
@@ -59,40 +58,44 @@ income, expenses, budgets, financial goals and upcoming bills.
 
 | File | Purpose |
 |------|---------|
-| `main.jsx` | Starts React and loads `index.css` |
-| `App.jsx` | Provider'lar; giriş durumuna göre giriş ekranı veya uygulama |
-| `index.css` | All styles of the application |
+| `index.js` | Starts React and loads `index.css` |
+| `App.js` | Provider'lar; giriş durumuna göre giriş ekranı veya uygulama |
+| `index.css` | Colors, base, buttons, forms and popups |
+| `styles/common.css` | Shared styles: cards, tables, badges, tabs |
+| `pages/*Page.css`, `components/Layout/Layout.css` | Each page has its own CSS file next to it; menu and top bar in `Layout.css` |
 | `api/apiClient.js` | Sends requests to the server and attaches the login token |
-| `context/AuthContext.jsx` | Stores the signed-in user; `login`, `register`, `logout` |
-| `context/ToastContext.jsx` | Pop-up messages: `toast.success()`, `toast.error()` ... |
-| `pages/LoginPage.jsx`, `RegisterPage.jsx` | Sign-in and sign-up forms |
-| `pages/DashboardPage.jsx` | Balance cards, recent transactions, upcoming bills |
-| `pages/TransactionsPage.jsx` | Transactions screen: connects filter bar, table and dialogs |
-| `pages/BudgetsPage.jsx` | Budgets screen: spending limits, period tabs and progress cards |
-| `pages/GoalsPage.jsx` | Goals screen: saving targets, contributions and monthly plan |
-| `pages/BillsPage.jsx` | Bills screen: unpaid/paid tabs, due badges and mark-paid action |
-| `pages/ReportsPage.jsx` | Visual reports screen with pie, bar and line charts + CSV export |
-| `pages/NotificationsPage.jsx` | Notification center with All/Unread filter, mark read and delete |
-| `pages/AdminPage.jsx` | Role-gated Admin & Moderator panel (analytics, users, settings, logs) |
-| `pages/ProfilePage.jsx` | Update name, preferred currency and password |
-| `components/AppLayout.jsx` | Sol menü + üst bar + seçili sayfa; sayfa geçişi (useState) ve rol kontrolü |
-| `components/Sidebar.jsx`, `Navbar.jsx` | Side menu (role based) and top bar |
-| `components/AuthLayout.jsx` | Card layout of the login / register pages |
-| `components/FilterBar.jsx` | Search, type, category, date and sort controls |
-| `components/TransactionTable.jsx` | Table with edit / delete buttons and pagination |
-| `components/TransactionFormModal.jsx` | Add / edit transaction dialog |
-| `components/CategoryManagerModal.jsx` | Dialog to manage custom categories |
-| `components/BudgetCard.jsx`, `BudgetFormModal.jsx` | Budget progress card with warnings and add/edit dialog |
-| `components/GoalCard.jsx`, `GoalFormModal.jsx`, `ContributionModal.jsx` | Goal progress card, goal dialog and contribution dialog |
-| `components/BillFormModal.jsx` | Add / edit bill dialog |
-| `components/ChartCanvas.jsx` | Thin React wrapper around `<canvas>` for vanilla JS charts |
-| `components/AdminSettingsForm.jsx` | Global system settings form (admin only) |
-| `components/ProgressBar.jsx` | Reusable color-coded progress bar (green / yellow / red) |
-| `components/Modal.jsx`, `ConfirmModal.jsx` | Generic dialog and the "Are you sure?" dialog |
-| `components/Button.jsx`, `FormInput.jsx`, `StatCard.jsx`, `ToastContainer.jsx` | Small reusable UI pieces |
-| `components/AuthPreviewCard.jsx`, `PasswordStrength.jsx` | Sample card on the sign-in screen and password strength meter |
-| `components/BalanceCard.jsx`, `MiniBars.jsx`, `BudgetAlertBanner.jsx` | Dashboard balance card, small bar charts and budget warning |
-| `components/CategoryBadge.jsx`, `Icon.jsx`, `Money.jsx` | Category icon box, SVG icons and money display |
+| `context/AuthContext.js` | Stores the signed-in user; `login`, `register`, `logout` |
+| `context/ToastContext.js` | Pop-up messages: `toast.success()`, `toast.error()` ... |
+| `pages/LoginPage.js`, `RegisterPage.js` | Sign-in and sign-up forms |
+| `pages/DashboardPage.js` | Balance cards, recent transactions, upcoming bills |
+| `pages/TransactionsPage.js` | Transactions screen: connects filter bar, table and dialogs |
+| `pages/BudgetsPage.js` | Budgets screen: spending limits, period tabs and progress cards |
+| `pages/GoalsPage.js` | Goals screen: saving targets, contributions and monthly plan |
+| `pages/BillsPage.js` | Bills screen: unpaid/paid tabs, due badges and mark-paid action |
+| `pages/ReportsPage.js` | Visual reports screen with pie, bar and line charts + CSV export |
+| `pages/NotificationsPage.js` | Notification center with All/Unread filter, mark read and delete |
+| `pages/AdminPage.js` | Role-gated Admin & Moderator panel (analytics, users, settings, logs) |
+| `pages/ProfilePage.js` | Update name, preferred currency and password |
+| `components/Layout/AppLayout.js` | Sol menü + üst bar + seçili sayfa; sayfa geçişi (useState) ve rol kontrolü |
+| `components/Layout/Sidebar.js`, `components/Layout/Navbar.js` | Side menu (role based) and top bar |
+| `components/Layout/AuthLayout.js` | Card layout of the login / register pages |
+| `components/Transactions/FilterBar.js` | Search, type, category, date and sort controls |
+| `components/Transactions/MonthSelect.js` | Month list: shows the table and totals of one month |
+| `components/Auth/RoleSelect.js` | First login step: choose Admin, Moderator or User |
+| `components/Transactions/TransactionTable.js` | Table with edit / delete buttons and pagination |
+| `components/Transactions/TransactionFormModal.js` | Add / edit transaction dialog |
+| `components/Transactions/CategoryManagerModal.js` | Dialog to manage custom categories |
+| `components/Budgets/BudgetCard.js`, `components/Budgets/BudgetFormModal.js` | Budget progress card with warnings and add/edit dialog |
+| `components/Goals/GoalCard.js`, `components/Goals/GoalFormModal.js`, `components/Goals/ContributionModal.js` | Goal progress card, goal dialog and contribution dialog |
+| `components/Bills/BillFormModal.js` | Add / edit bill dialog |
+| `components/UI/ChartCanvas.js` | Thin React wrapper around `<canvas>` for vanilla JS charts |
+| `components/Admin/AdminSettingsForm.js` | Global system settings form (admin only) |
+| `components/UI/ProgressBar.js` | Reusable color-coded progress bar (green / yellow / red) |
+| `components/UI/Modal.js`, `components/UI/ConfirmModal.js` | Generic dialog and the "Are you sure?" dialog |
+| `components/UI/Button.js`, `components/UI/FormInput.js`, `components/UI/StatCard.js`, `components/UI/ToastContainer.js` | Small reusable UI pieces |
+| `components/Layout/AuthPreviewCard.js`, `components/Auth/PasswordStrength.js` | Sample card on the sign-in screen and password strength meter |
+| `components/Dashboard/BalanceCard.js`, `components/UI/MiniBars.js`, `components/Dashboard/BudgetAlertBanner.js` | Dashboard balance card, small bar charts and budget warning |
+| `components/UI/CategoryBadge.js`, `components/UI/Icon.js`, `components/UI/Money.js` | Category icon box, SVG icons and money display |
 | `utils/formatters.js` | Currency, date and initials formatting (vanilla JS) |
 | `utils/formValidation.js` | Form checks in the browser (vanilla JS) |
 | `utils/goalCalculator.js` | Monthly saving needed to reach a goal by its deadline (vanilla JS) |
@@ -114,11 +117,11 @@ npm run install:all
 # 2. Ortam dosyasını oluştur (sadece ilk seferde)
 copy server\.env.example server\.env      # macOS/Linux: cp server/.env.example server/.env
 
-# 3. Sunucuyu (port 5000) ve arayüzü (port 5173) birlikte başlat
+# 3. Sunucuyu (port 5000) ve arayüzü (port 3000) birlikte başlat
 npm run dev
 ```
 
-Tarayıcıda (Chrome veya Edge) http://localhost:5173 adresini aç.
+Tarayıcıda (Chrome veya Edge) http://localhost:3000 adresini aç.
 
 | Rol | E-posta | Şifre |
 |-----|---------|-------|
@@ -128,6 +131,7 @@ Tarayıcıda (Chrome veya Edge) http://localhost:5173 adresini aç.
 
 `npm run seed` veritabanını sıfırlayıp demo verilerini yeniden yükler (mevcut veriler silinir).
 `npm test` sunucu testlerini çalıştırır.
+`npm run db:show` veritabanındaki kullanıcıları, ayarları ve son işlemleri ekrana yazar.
 
 ## Getting Started
 
@@ -138,11 +142,11 @@ npm run install:all
 # 2. create the server environment file
 cp server/.env.example server/.env      # Windows: copy server\.env.example server\.env
 
-# 3. start backend (port 5000) and frontend (port 5173) together
+# 3. start backend (port 5000) and frontend (port 3000) together
 npm run dev
 ```
 
-Then open http://localhost:5173 in your browser.
+Then open http://localhost:3000 in your browser.
 
 ## Database
 
@@ -169,7 +173,7 @@ Password for all accounts: **`Password123`**
 |--------------------------|-----------|------------------------------------|
 | admin@fintrack.com       | admin     | full access                        |
 | moderator@fintrack.com   | moderator | can view / deactivate users        |
-| user@fintrack.com        | user      | 6 months of sample data            |
+| user@fintrack.com        | user      | 12 months of simple sample data    |
 | elif@fintrack.com        | user      | second user with sample data       |
 | john@fintrack.com        | user      | **deactivated** (login is blocked) |
 
@@ -190,7 +194,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 | GET/POST/PUT/DELETE | `/api/categories`   | user | list default + custom categories, manage custom categories |
 | GET/POST/PUT/DELETE | `/api/budgets`      | user | monthly/yearly category budgets with spent % and alerts |
 | GET/POST/PUT/DELETE | `/api/goals`        | user | saving goals CRUD + `POST /:id/contributions` (milestones) |
-| GET/POST/PUT/DELETE | `/api/bills`        | user | upcoming bills CRUD + `PATCH /:id/pay` (auto-expense & repeat) |
+| GET/POST/PUT/DELETE | `/api/bills`        | user | upcoming bills CRUD + `PATCH /:id/pay` (balance check, auto-expense & repeat), `PATCH /:id/unpay` (undo) |
 | GET                 | `/api/reports/*`    | user | `/by-category` and `/monthly` report aggregations |
 | GET/PATCH/DELETE    | `/api/notifications`| user | list, due-bill sync, mark read (`/:id/read`, `/read-all`), delete |
 | GET/PATCH/PUT/DELETE| `/api/admin/*`      | admin / mod | analytics, users, status/role/delete, settings (admin), logs |
@@ -203,6 +207,17 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 - All SQL queries use **parameterized statements** (protection against SQL injection).
 - Input is validated on the server (email format, password strength: min 8 chars, letter + digit).
 - Role-based access with `requireRole('admin', ...)` middleware.
+
+## Roles and Permissions
+
+| Action | User | Moderator | Admin |
+|--------|:----:|:---------:|:-----:|
+| Own transactions, budgets, goals, bills, reports | ✓ | ✓ | ✓ |
+| Admin panel: statistics, user list, activity log | – | ✓ | ✓ |
+| Activate / deactivate accounts | – | regular users only | everyone except self |
+| See income, expense and balance of users | – | – | ✓ |
+| Change roles, delete users, system settings | – | – | ✓ |
+| Sign in during maintenance mode | – | – | ✓ |
 
 ## Testing & CI
 

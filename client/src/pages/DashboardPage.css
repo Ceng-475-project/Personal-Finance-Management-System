@@ -1,0 +1,152 @@
+/* Ana sayfa (Dashboard) */
+.card-link {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+/* Ana sayfa: her satır ayrı bir küçük kart gibi görünür */
+.row-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.row-cards li, .row-cards li:last-child {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent, var(--primary));
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 3px 10px rgba(18, 55, 42, 0.07);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.row-cards li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(18, 55, 42, 0.12);
+}
+.row-cards .accent-danger {
+  --accent: var(--danger);
+  background: #fef7f6;
+}
+.row-cards .accent-warning {
+  --accent: var(--warning);
+  background: #fefaf1;
+}
+.row-cards .accent-success {
+  --accent: var(--success);
+}
+/* Satır kartları öne çıksın diye dıştaki kutunun zemini hafif tonlu */
+.card.tinted {
+  background: #fbfaf6;
+}
+.warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #f3d9ab;
+  border-radius: 16px;
+  background: #fdf3e1;
+}
+.warning-banner > .banner-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--warning);
+  color: #fff;
+}
+.warning-banner .item-info {
+  min-width: 220px;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1.1rem;
+}
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: var(--primary);
+  color: #fff;
+}
+.hero-card .stat-value {
+  font-size: 2.6rem;
+}
+.hero-card .cents {
+  color: rgba(255, 255, 255, 0.6);
+}
+.hero-change {
+  align-self: flex-start;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(197, 240, 74, 0.16);
+  color: var(--lime);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.hero-card .period-tabs {
+  background: rgba(255, 255, 255, 0.1);
+  border: 0;
+}
+.hero-card .tab-btn {
+  color: #fff;
+}
+.hero-card .tab-btn.active {
+  background: #fff;
+  color: var(--primary);
+}
+.hero-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  opacity: 0.65;
+}
+.mini-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 52px;
+  margin-top: auto;
+}
+.mini-bars span {
+  flex: 1;
+  min-height: 4px;
+  border-radius: 6px;
+  background: #dfe7e2;
+}
+.mini-bars span:last-child {
+  background: var(--primary);
+}
+.stat-success .mini-bars span {
+  background: #cfebdc;
+}
+.stat-success .mini-bars span:last-child {
+  background: var(--success);
+}
+.stat-danger .mini-bars span {
+  background: #fadbd6;
+}
+.stat-danger .mini-bars span:last-child {
+  background: var(--danger);
+}
+
+/* Küçük ekranlar */
+@media (max-width: 1150px) {
+  .dash-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hero-card {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Küçük ekranlar */
+@media (max-width: 600px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}

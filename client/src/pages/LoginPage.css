@@ -1,0 +1,139 @@
+/* Giriş ve kayıt ekranları (LoginPage ve RegisterPage) */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 2rem clamp(2rem, 5vw, 5rem);
+  background: var(--primary);
+  color: #fff;
+}
+.auth-brand h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.1;
+}
+.auth-brand em {
+  font-style: normal;
+  color: var(--lime);
+}
+.auth-brand p {
+  max-width: 440px;
+  opacity: 0.75;
+}
+.auth-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.auth-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.auth-features span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(197, 240, 74, 0.14);
+  color: var(--lime);
+}
+/* Tanıtım panelindeki örnek bakiye kartı */
+.preview-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.preview-head small {
+  opacity: 0.75;
+  font-weight: 600;
+}
+.preview-head strong {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.preview-card .cents {
+  color: rgba(255, 255, 255, 0.6);
+}
+.preview-card svg {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
+}
+.preview-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.preview-stats div {
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.preview-stats small {
+  display: block;
+  opacity: 0.7;
+  font-weight: 600;
+}
+.auth-footer {
+  opacity: 0.6;
+}
+.auth-side {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+}
+.auth-card h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+.auth-card form {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.auth-switch {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Küçük ekranlar */
+@media (max-width: 1000px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-brand {
+    display: none;
+  }
+}

@@ -33,7 +33,8 @@ router.get('/analytics', (req, res) => {
     .prepare(
       `SELECT substr(date, 1, 7) AS month,
               COUNT(*) AS txCount,
-              ROUND(SUM(amount), 2) AS totalVolume
+              COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS totalIncome,
+              COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS totalExpense
        FROM transactions
        GROUP BY month
        ORDER BY month DESC
@@ -52,7 +53,7 @@ router.get('/analytics', (req, res) => {
       totalBills: count('bills'),
       uptimeSeconds: Math.round(process.uptime()),
     },
-    monthlyTrend: monthlyTrend.map((m) => ({ ...m, totalVolume: round2(m.totalVolume || 0) })),
+    monthlyTrend: monthlyTrend.map((m) => ({ ...m, totalIncome: round2(m.totalIncome), totalExpense: round2(m.totalExpense) })),
   });
 });
 
@@ -60,13 +61,22 @@ router.get('/users', (req, res) => {
   const rows = db
     .prepare(
       `SELECT u.id, u.name, u.email, u.role, u.is_active, u.currency, u.last_login_at, u.created_at,
-              (SELECT COUNT(*) FROM transactions t WHERE t.user_id = u.id) AS transaction_count
+              (SELECT COUNT(*) FROM transactions t WHERE t.user_id = u.id) AS transaction_count,
+              (SELECT COALESCE(SUM(amount), 0) FROM transactions t WHERE t.user_id = u.id AND t.type = 'income') AS total_income,
+              (SELECT COALESCE(SUM(amount), 0) FROM transactions t WHERE t.user_id = u.id AND t.type = 'expense') AS total_expense
        FROM users u
        ORDER BY u.id ASC`
     )
     .all();
 
-  res.json({ users: rows.map((u) => ({ ...u, is_active: Boolean(u.is_active) })) });
+  // Gelir ve gider toplamlarını sadece admin görür, moderatöre gönderilmez
+  const users = rows.map(({ total_income, total_expense, ...u }) => ({
+    ...u,
+    is_active: Boolean(u.is_active),
+    ...(req.user.role === 'admin' && { total_income: round2(total_income), total_expense: round2(total_expense) }),
+  }));
+
+  res.json({ users });
 });
 
 router.patch('/users/:id/status', (req, res) => {

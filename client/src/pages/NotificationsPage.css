@@ -1,0 +1,8 @@
+/* Notifications sayfası */
+.notif-list li {
+  padding: 0.9rem 1.25rem;
+}
+.notif-unread {
+  background: #f8fbe9;
+  box-shadow: inset 3px 0 0 var(--primary);
+}

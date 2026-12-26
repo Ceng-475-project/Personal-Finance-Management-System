@@ -1,0 +1,81 @@
+/* Bütçe kartları ve ilerleme çubuğu (Goals sayfası da kullanır) */
+/* Bütçe / hedef kartları: her kart en az 290px, sığdığı kadar yan yana */
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.1rem;
+}
+.budget-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.budget-card .card-header {
+  margin-bottom: 0;
+  flex-wrap: nowrap;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.card-title small {
+  display: block;
+  color: var(--muted);
+}
+.budget-amounts {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.budget-amounts strong {
+  display: block;
+  font-size: 1.4rem;
+}
+.budget-meta {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+.budget-alert {
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: normal;
+}
+.budget-actions {
+  margin-left: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+.progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #eeece4;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s;
+}
+.fill-primary {
+  background: var(--primary);
+}
+.fill-success {
+  background: var(--success);
+}
+.fill-warning {
+  background: var(--warning);
+}
+.fill-danger {
+  background: var(--danger);
+}

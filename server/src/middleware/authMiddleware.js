@@ -9,6 +9,7 @@
  */
 import jwt from 'jsonwebtoken';
 import db from '../db/database.js';
+import { getSetting } from '../utils/routeHelpers.js';
 
 export const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me';
 
@@ -48,6 +49,11 @@ export function requireAuth(req, res, next) {
   }
   if (!user.is_active) {
     return res.status(403).json({ message: 'Your account has been deactivated. Please contact an administrator' });
+  }
+
+  // Maintenance mode also stops users who are already signed in (admins can still work)
+  if (user.role !== 'admin' && getSetting('maintenance_mode', 'false') === 'true') {
+    return res.status(503).json({ message: 'The system is under maintenance. Please try again later' });
   }
 
   req.user = toPublicUser(user);

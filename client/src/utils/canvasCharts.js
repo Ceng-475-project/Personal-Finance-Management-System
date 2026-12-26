@@ -16,6 +16,24 @@ function shortMonth(ym) {
   return `${MONTH_NAMES[m - 1]} ${String(y).slice(2)}`;
 }
 
+/** Ayın adını grafiğin altına yazar. Yer darsa (örn. 12 ay) yazı dikey yazılır. */
+function drawMonthLabel(ctx, text, x, y, space) {
+  ctx.fillStyle = '#6b7280';
+  if (space >= 52) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(text, x, y);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-Math.PI / 2); // 90 derece döndür
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
 /** Formats large numbers compactly for axis labels (e.g. 45000 -> "45k"). */
 function shortNumber(val) {
   const abs = Math.abs(val);
@@ -89,7 +107,9 @@ export function drawBarChart(canvas, months = []) {
   const maxVal = Math.max(0, ...months.flatMap((m) => [m.income, m.expense]));
   if (!months.length || maxVal === 0) return drawEmptyMessage(ctx, width, height);
 
-  const pad = { top: 20, right: 16, bottom: 32, left: 48 };
+  // Ay adları dikey yazılacaksa altta daha fazla yer bırakılır
+  const bottom = (width - 68) / months.length < 52 ? 54 : 32;
+  const pad = { top: 20, right: 16, bottom, left: 48 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -123,10 +143,7 @@ export function drawBarChart(canvas, months = []) {
     ctx.fillStyle = '#e5604d';
     ctx.fillRect(center + 2, pad.top + plotH - expH, barW, expH);
 
-    ctx.fillStyle = '#6b7280';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(shortMonth(m.month), center, pad.top + plotH + 8);
+    drawMonthLabel(ctx, shortMonth(m.month), center, pad.top + plotH + 8, groupW);
   });
 }
 
@@ -135,7 +152,9 @@ export function drawLineChart(canvas, months = []) {
   const { ctx, width, height } = setupCanvas(canvas);
   if (!months.length || months.every((m) => m.net === 0)) return drawEmptyMessage(ctx, width, height);
 
-  const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+  // Ay adları dikey yazılacaksa altta daha fazla yer bırakılır
+  const bottom = (width - 68) / months.length < 52 ? 54 : 32;
+  const pad = { top: 20, right: 20, bottom, left: 48 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
@@ -190,10 +209,7 @@ export function drawLineChart(canvas, months = []) {
     ctx.fillStyle = '#12372a';
     ctx.fill();
 
-    ctx.fillStyle = '#6b7280';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(p.label, p.x, pad.top + plotH + 8);
+    drawMonthLabel(ctx, p.label, p.x, pad.top + plotH + 8, stepX || plotW);
   });
 }
 

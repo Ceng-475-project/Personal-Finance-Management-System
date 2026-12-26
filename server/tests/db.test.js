@@ -21,10 +21,10 @@ describe('Database & Integrity', () => {
     assert.equal(count('users'), 5);
     assert.equal(count('categories'), 17);
     assert.ok(count('transactions') > 100, 'should seed 6 months of transactions');
-    assert.equal(count('budgets'), 5);
-    assert.equal(count('goals'), 3);
-    assert.equal(count('bills'), 6);
-    assert.equal(count('notifications'), 3);
+    assert.equal(count('budgets'), 3);
+    assert.equal(count('goals'), 2);
+    assert.equal(count('bills'), 4);
+    assert.equal(count('notifications'), 1);
   });
 
   it('prevents deleting a category that is still used by transactions (FK RESTRICT)', () => {

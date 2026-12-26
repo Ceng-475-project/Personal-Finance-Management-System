@@ -18,7 +18,7 @@ import adminRoutes from './routes/adminRoutes.js';
 const app = express();
 
 // Only the React client is allowed to call this API from the browser.
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000' }));
 app.use(express.json());
 
 // Simple health check endpoint – useful to verify the server is running.
