@@ -6,3 +6,101 @@
   background: #f8fbe9;
   box-shadow: inset 3px 0 0 var(--primary);
 }
+
+/* ===== Renkler: .notifications-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.notifications-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.notifications-page .text-muted {
+  color: var(--muted);
+}
+
+/* Beyaz kutular */
+.notifications-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.notifications-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.notifications-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kalem ve çöp kutusu butonları */
+.notifications-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.notifications-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.notifications-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Sekme çubuğu */
+.notifications-page .period-tabs {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Sekme butonları */
+.notifications-page .tab-btn {
+  color: var(--text);
+}
+
+/* Seçili sekme */
+.notifications-page .tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Bildirim satır çizgileri */
+.notifications-page .notif-list li {
+  border-bottom-color: var(--border);
+}
+
+/* Okunmamış bildirim satırı */
+.notifications-page .notif-list li.notif-unread {
+  background: #f8fbe9;
+}
+
+/* Etiket (yeşil) */
+.notifications-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.notifications-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.notifications-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Etiket (gri) */
+.notifications-page .pill-neutral {
+  background: #eeece4;
+  color: #55605b;
+}

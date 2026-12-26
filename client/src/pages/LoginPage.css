@@ -1,9 +1,3 @@
-/* Giriş ve kayıt ekranları (LoginPage ve RegisterPage) */
-.auth-page {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-}
 .auth-brand {
   display: flex;
   flex-direction: column;
@@ -136,4 +130,133 @@
   .auth-brand {
     display: none;
   }
+}
+
+/* ===== Renkler: .auth-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Soldaki koyu tanıtım paneli */
+.auth-page .auth-brand {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Başlıktaki vurgulu kelime */
+.auth-page .auth-brand em {
+  color: var(--lime);
+}
+
+/* Madde ikonları */
+.auth-page .auth-features span {
+  background: rgba(197, 240, 74, 0.14);
+  color: var(--lime);
+}
+
+/* Örnek bakiye kartı */
+.auth-page .preview-card {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Form başlığı */
+.auth-page .auth-card h1 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.auth-page .text-muted {
+  color: var(--muted);
+}
+
+/* Giriş / kayıt formunun kutusu */
+.auth-page .auth-card form {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Admin / Moderator / User kutuları */
+.auth-page .role-select__item {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Kutunun üstüne gelince */
+.auth-page .role-select__item:hover {
+  border-color: var(--primary);
+}
+
+/* Kutudaki ikon */
+.auth-page .role-select__icon {
+  background: var(--surface-alt);
+}
+
+/* Kutudaki açıklama */
+.auth-page .role-select__item small {
+  color: var(--muted);
+}
+
+/* Yazı ve seçim kutuları */
+.auth-page input,
+.auth-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.auth-page input:focus,
+.auth-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.auth-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.auth-page .has-error input,
+.auth-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.auth-page .form-group label {
+  color: var(--text);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.auth-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.auth-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* Alttaki yazılar */
+.auth-page .auth-switch {
+  color: var(--muted);
+}
+
+/* Yazı şeklindeki bağlantılar */
+.auth-page .link-btn {
+  color: var(--primary);
+}
+
+/* Şifre gücü: boş çubuk */
+.auth-page .strength span {
+  background: var(--border);
+}
+
+/* Şifre gücü: dolu çubuk */
+.auth-page .strength span.on {
+  background: var(--success);
+}
+
+/* Şifre gücü: zayıf */
+.auth-page .strength span.weak {
+  background: var(--warning);
 }

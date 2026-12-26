@@ -83,7 +83,7 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="stack">
+    <div className="stack profile-page">
       <div>
         <h2>Profile</h2>
         <p className="text-muted">Manage your personal details, currency preference and password.</p>

@@ -124,7 +124,7 @@ const BudgetsPage = () => {
   const money = (value) => formatCurrency(value, user.currency);
 
   return (
-    <div className="stack">
+    <div className="stack budgets-page">
       <div className="page-header">
         <div>
           <h2>Budgets</h2>

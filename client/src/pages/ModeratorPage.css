@@ -3,23 +3,129 @@
  * Buradaki kurallar .moderator-page ile başladığı için admin panelini değiştirmez.
  */
 
-/* Overview'daki özet kartları */
+/* ===== Renkler: .moderator-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.moderator-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.moderator-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
 .moderator-page .stat-card {
   background: var(--surface);
+  border-color: var(--border);
 }
 
-/* Seçili sekme: Overview / Users / Activity Log */
-.moderator-page .tab-btn.active {
-  background: var(--primary);
+/* Özet kartındaki büyük rakam */
+.moderator-page .stat-card .stat-value {
+  color: var(--text);
 }
 
-/* Tablo başlık satırı */
-.moderator-page .data-table th {
-  background: var(--surface-alt);
+/* Özet kartının başlığı */
+.moderator-page .stat-card .stat-title {
+  color: var(--text);
 }
 
-/* "Deactivate" / "Activate" butonu */
+/* Özet kartı ikonu (primary) */
+.moderator-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.moderator-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.moderator-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.moderator-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Beyaz kutular */
+.moderator-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* İkinci buton (beyaz olanlar) */
 .moderator-page .btn-secondary {
   background: var(--surface);
   color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.moderator-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Sekme çubuğu */
+.moderator-page .period-tabs {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Sekme butonları */
+.moderator-page .tab-btn {
+  color: var(--text);
+}
+
+/* Seçili sekme */
+.moderator-page .tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Tablonun başlık satırı */
+.moderator-page .data-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* Tablo satır çizgileri */
+.moderator-page .data-table td {
+  border-bottom-color: var(--border);
+}
+
+/* Satırın üstüne gelince */
+.moderator-page .data-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+/* Etiket (yeşil) */
+.moderator-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.moderator-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.moderator-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Etiket (gri) */
+.moderator-page .pill-neutral {
+  background: #eeece4;
+  color: #55605b;
 }

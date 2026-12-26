@@ -3,28 +3,194 @@
  * Buradaki kurallar .bills-page ile başladığı için YALNIZCA bu sayfayı değiştirir.
  */
 
-/* Üstteki üç kart */
-.bills-page .stat-card {
-  background: var(--surface);
-}
+/* ===== Renkler: .bills-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
 
-/* "Add bill" butonu (ve pencerelerdeki ana buton) */
-.bills-page .btn-primary {
-  background: var(--primary);
-}
-
-/* "Mark paid" ve "Undo" butonları */
-.bills-page .btn-secondary {
-  background: var(--surface);
+/* Sayfa başlığı */
+.bills-page h2 {
   color: var(--text);
 }
 
-/* Seçili sekme: Unpaid / Paid / All */
+/* Gri açıklama yazıları */
+.bills-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.bills-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.bills-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.bills-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.bills-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.bills-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.bills-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.bills-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Beyaz kutular */
+.bills-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.bills-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.bills-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.bills-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.bills-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kırmızı buton (silme onayı) */
+.bills-page .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Kalem ve çöp kutusu butonları */
+.bills-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.bills-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.bills-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Sekme çubuğu */
+.bills-page .period-tabs {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Sekme butonları */
+.bills-page .tab-btn {
+  color: var(--text);
+}
+
+/* Seçili sekme */
 .bills-page .tab-btn.active {
   background: var(--primary);
+  color: #fff;
 }
 
 /* Tablonun başlık satırı */
 .bills-page .data-table th {
   background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* Tablo satır çizgileri */
+.bills-page .data-table td {
+  border-bottom-color: var(--border);
+}
+
+/* Satırın üstüne gelince */
+.bills-page .data-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+/* Yazı ve seçim kutuları */
+.bills-page input,
+.bills-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.bills-page input:focus,
+.bills-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.bills-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.bills-page .has-error input,
+.bills-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.bills-page .form-group label {
+  color: var(--text);
+}
+
+/* Etiket (yeşil) */
+.bills-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.bills-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.bills-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Etiket (gri) */
+.bills-page .pill-neutral {
+  background: #eeece4;
+  color: #55605b;
 }

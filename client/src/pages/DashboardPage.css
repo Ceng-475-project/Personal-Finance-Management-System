@@ -33,10 +33,6 @@
 .row-cards .accent-success {
   --accent: var(--success);
 }
-/* Satır kartları öne çıksın diye dıştaki kutunun zemini hafif tonlu */
-.card.tinted {
-  background: #fbfaf6;
-}
 .warning-banner {
   display: flex;
   align-items: center;
@@ -149,4 +145,230 @@
   .dash-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== Renkler: .dashboard-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.dashboard-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.dashboard-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.dashboard-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.dashboard-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.dashboard-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.dashboard-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.dashboard-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.dashboard-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.dashboard-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Küçük sütunlar (primary) */
+.dashboard-page .stat-primary .mini-bars span {
+  background: #dfe7e2;
+}
+
+/* Bu ayın sütunu (primary) */
+.dashboard-page .stat-primary .mini-bars span:last-child {
+  background: var(--primary);
+}
+
+/* Küçük sütunlar (success) */
+.dashboard-page .stat-success .mini-bars span {
+  background: #cfebdc;
+}
+
+/* Bu ayın sütunu (success) */
+.dashboard-page .stat-success .mini-bars span:last-child {
+  background: var(--success);
+}
+
+/* Küçük sütunlar (danger) */
+.dashboard-page .stat-danger .mini-bars span {
+  background: #fadbd6;
+}
+
+/* Bu ayın sütunu (danger) */
+.dashboard-page .stat-danger .mini-bars span:last-child {
+  background: var(--danger);
+}
+
+/* Küçük sütunlar (warning) */
+.dashboard-page .stat-warning .mini-bars span {
+  background: #dfe7e2;
+}
+
+/* Bu ayın sütunu (warning) */
+.dashboard-page .stat-warning .mini-bars span:last-child {
+  background: var(--primary);
+}
+
+/* Koyu "Total balance" kartı */
+.dashboard-page .hero-card {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* "this month" etiketi */
+.dashboard-page .hero-change {
+  background: rgba(197, 240, 74, 0.16);
+  color: var(--lime);
+}
+
+/* "Recent Transactions" ve "Upcoming Bills" kutuları */
+.dashboard-page .card.tinted {
+  background: #fbfaf6;
+  border-color: var(--border);
+}
+
+/* Kutu başlıkları */
+.dashboard-page .card h3 {
+  color: var(--text);
+}
+
+/* Liste boşken çıkan kutu */
+.dashboard-page .empty-state {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Kutuların içindeki satırlar */
+.dashboard-page .row-cards li {
+  background-color: var(--surface);
+}
+
+/* Ödeme günü geçmiş fatura satırı */
+.dashboard-page .row-cards li.accent-danger {
+  background-color: #fef7f6;
+}
+
+/* Ödeme günü yaklaşan fatura satırı */
+.dashboard-page .row-cards li.accent-warning {
+  background-color: #fefaf1;
+}
+
+/* Bütçe uyarı şeridi */
+.dashboard-page .warning-banner {
+  background: #fdf3e1;
+  border-color: #f3d9ab;
+}
+
+/* Uyarı ikonu */
+.dashboard-page .warning-banner .banner-icon {
+  background: var(--warning);
+  color: #fff;
+}
+
+/* Yazı şeklindeki bağlantılar */
+.dashboard-page .link-btn {
+  color: var(--primary);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.dashboard-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.dashboard-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.dashboard-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.dashboard-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kalem ve çöp kutusu butonları */
+.dashboard-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.dashboard-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.dashboard-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Simge kutusu (rengini kategoriden almayanlar) */
+.dashboard-page .cat-badge {
+  background: #eeece4;
+}
+
+/* Gelir tutarları */
+.dashboard-page .amount-income {
+  color: var(--success);
+}
+
+/* Gider tutarları */
+.dashboard-page .amount-expense {
+  color: var(--text);
+}
+
+/* Etiket (yeşil) */
+.dashboard-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.dashboard-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.dashboard-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
 }

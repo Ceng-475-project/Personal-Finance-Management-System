@@ -104,7 +104,7 @@ const DashboardPage = (props) => {
   const worstBudget = budgets.filter((budget) => budget.percent >= threshold).sort((a, b) => b.percent - a.percent)[0];
 
   return (
-    <div className="stack">
+    <div className="stack dashboard-page">
       <div>
         <h2>Welcome back, {user.name}</h2>
         <p className="text-muted">Here is where your money stands this month.</p>

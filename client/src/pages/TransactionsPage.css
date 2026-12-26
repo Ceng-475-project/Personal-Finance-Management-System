@@ -125,3 +125,221 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ===== Renkler: .transactions-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.transactions-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.transactions-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.transactions-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.transactions-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.transactions-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.transactions-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.transactions-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.transactions-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.transactions-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Beyaz kutular */
+.transactions-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.transactions-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.transactions-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.transactions-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.transactions-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kırmızı buton (silme onayı) */
+.transactions-page .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Kalem ve çöp kutusu butonları */
+.transactions-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.transactions-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.transactions-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Tablonun başlık satırı */
+.transactions-page .data-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* Tablo satır çizgileri */
+.transactions-page .data-table td {
+  border-bottom-color: var(--border);
+}
+
+/* Satırın üstüne gelince */
+.transactions-page .data-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+/* Yazı ve seçim kutuları */
+.transactions-page input,
+.transactions-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.transactions-page input:focus,
+.transactions-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.transactions-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.transactions-page .has-error input,
+.transactions-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.transactions-page .form-group label {
+  color: var(--text);
+}
+
+/* Etiket (yeşil) */
+.transactions-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.transactions-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Gelir tutarları */
+.transactions-page .amount-income {
+  color: var(--success);
+}
+
+/* Gider tutarları */
+.transactions-page .amount-expense {
+  color: var(--text);
+}
+
+/* Sayfa numarası butonları */
+.transactions-page .page-btn {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Seçili sayfa numarası */
+.transactions-page .page-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* Pencerede Expense / Income seçimi */
+.transactions-page .type-toggle {
+  background: #eeece4;
+}
+
+/* Seçilmemiş tür */
+.transactions-page .type-btn {
+  color: var(--muted);
+}
+
+/* Seçili Expense */
+.transactions-page .type-btn.active-expense {
+  background: var(--surface);
+  color: var(--danger);
+}
+
+/* Seçili Income */
+.transactions-page .type-btn.active-income {
+  background: var(--surface);
+  color: var(--success);
+}
+
+/* Kategori ekleme satırı */
+.transactions-page .category-form {
+  background: var(--surface-alt);
+}
+
+/* Kategori listesinin satırları */
+.transactions-page .category-list li {
+  border-color: var(--border);
+}

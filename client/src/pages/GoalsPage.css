@@ -4,26 +4,6 @@
  * Hedef kartının (components/Goals/GoalCard.js) stilleri de buradadır.
  */
 
-/* Üstteki üç özet kartı */
-.goals-page .stat-card {
-  background: var(--surface);
-}
-
-/* Hedef kartları */
-.goals-page .budget-card {
-  background: var(--surface);
-}
-
-/* "New goal" butonu (ve pencerelerdeki ana buton) */
-.goals-page .btn-primary {
-  background: var(--primary);
-}
-
-/* Kartlardaki "Add money" butonu */
-.goals-page .budget-card .btn-primary {
-  background: var(--primary);
-}
-
 /* Hedef kartındaki aşama işaretleri (25% / 50% / 75%) */
 
 /* Rozetlerin yan yana dizildiği satır */
@@ -45,6 +25,205 @@
 
 /* Ulaşılan yüzde (lime) */
 .milestone.reached {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* ===== Renkler: .goals-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.goals-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.goals-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.goals-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.goals-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.goals-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.goals-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.goals-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Hedef kartları */
+.goals-page .budget-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Kartın alt çizgisi */
+.goals-page .budget-meta {
+  border-top-color: var(--border);
+}
+
+/* Liste boşken çıkan kutu */
+.goals-page .empty-state {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.goals-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.goals-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* Kartlardaki "Add money" butonu */
+.goals-page .budget-card .btn-primary {
+  background: var(--primary);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.goals-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.goals-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kırmızı buton (silme onayı) */
+.goals-page .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Kalem ve çöp kutusu butonları */
+.goals-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.goals-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.goals-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Yazı ve seçim kutuları */
+.goals-page input,
+.goals-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.goals-page input:focus,
+.goals-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.goals-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.goals-page .has-error input,
+.goals-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.goals-page .form-group label {
+  color: var(--text);
+}
+
+/* Simge kutusu (rengini kategoriden almayanlar) */
+.goals-page .cat-badge {
+  background: #eeece4;
+}
+
+/* Etiket (yeşil) */
+.goals-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (turuncu) */
+.goals-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Etiket (gri) */
+.goals-page .pill-neutral {
+  background: #eeece4;
+  color: #55605b;
+}
+
+/* İlerleme çubuğunun boş kısmı */
+.goals-page .progress-track {
+  background: #eeece4;
+}
+
+/* İlerleme çubuğu dolu kısmı (primary) */
+.goals-page .fill-primary {
+  background: var(--primary);
+}
+
+/* İlerleme çubuğu dolu kısmı (success) */
+.goals-page .fill-success {
+  background: var(--success);
+}
+
+/* İlerleme çubuğu dolu kısmı (warning) */
+.goals-page .fill-warning {
+  background: var(--warning);
+}
+
+/* İlerleme çubuğu dolu kısmı (danger) */
+.goals-page .fill-danger {
+  background: var(--danger);
+}
+
+/* Aşama işareti (ulaşılmamış) */
+.goals-page .milestone {
+  background: #eeece4;
+  color: var(--muted);
+}
+
+/* Aşama işareti (ulaşılmış) */
+.goals-page .milestone.reached {
   background: #eafabc;
   color: var(--primary);
 }

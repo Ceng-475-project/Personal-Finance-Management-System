@@ -79,3 +79,209 @@
 .fill-danger {
   background: var(--danger);
 }
+
+/* ===== Renkler: .budgets-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.budgets-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.budgets-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.budgets-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.budgets-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.budgets-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.budgets-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.budgets-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.budgets-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.budgets-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Bütçe kartları */
+.budgets-page .budget-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Kartın alt çizgisi */
+.budgets-page .budget-meta {
+  border-top-color: var(--border);
+}
+
+/* Liste boşken çıkan kutu */
+.budgets-page .empty-state {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.budgets-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.budgets-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.budgets-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.budgets-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kırmızı buton (silme onayı) */
+.budgets-page .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Kalem ve çöp kutusu butonları */
+.budgets-page .icon-btn {
+  color: var(--muted);
+}
+
+/* İkon butonun üstüne gelince */
+.budgets-page .icon-btn:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Çöp kutusunun üstüne gelince */
+.budgets-page .icon-btn.danger:hover {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Sekme çubuğu */
+.budgets-page .period-tabs {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Sekme butonları */
+.budgets-page .tab-btn {
+  color: var(--text);
+}
+
+/* Seçili sekme */
+.budgets-page .tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Yazı ve seçim kutuları */
+.budgets-page input,
+.budgets-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.budgets-page input:focus,
+.budgets-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.budgets-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.budgets-page .has-error input,
+.budgets-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.budgets-page .form-group label {
+  color: var(--text);
+}
+
+/* Etiket (yeşil) */
+.budgets-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.budgets-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.budgets-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* İlerleme çubuğunun boş kısmı */
+.budgets-page .progress-track {
+  background: #eeece4;
+}
+
+/* İlerleme çubuğu dolu kısmı (primary) */
+.budgets-page .fill-primary {
+  background: var(--primary);
+}
+
+/* İlerleme çubuğu dolu kısmı (success) */
+.budgets-page .fill-success {
+  background: var(--success);
+}
+
+/* İlerleme çubuğu dolu kısmı (warning) */
+.budgets-page .fill-warning {
+  background: var(--warning);
+}
+
+/* İlerleme çubuğu dolu kısmı (danger) */
+.budgets-page .fill-danger {
+  background: var(--danger);
+}

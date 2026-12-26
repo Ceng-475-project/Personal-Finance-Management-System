@@ -31,3 +31,183 @@
 .settings-note {
   margin-bottom: 1rem;
 }
+
+/* ===== Renkler: .admin-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.admin-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.admin-page .text-muted {
+  color: var(--muted);
+}
+
+/* Özet kartları */
+.admin-page .stat-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Özet kartındaki büyük rakam */
+.admin-page .stat-card .stat-value {
+  color: var(--text);
+}
+
+/* Özet kartının başlığı */
+.admin-page .stat-card .stat-title {
+  color: var(--text);
+}
+
+/* Özet kartı ikonu (primary) */
+.admin-page .stat-primary .stat-icon {
+  background: #eafabc;
+  color: var(--primary);
+}
+
+/* Özet kartı ikonu (success) */
+.admin-page .stat-success .stat-icon {
+  background: #e3f4ea;
+  color: var(--success);
+}
+
+/* Özet kartı ikonu (danger) */
+.admin-page .stat-danger .stat-icon {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+/* Özet kartı ikonu (warning) */
+.admin-page .stat-warning .stat-icon {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Beyaz kutular */
+.admin-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Kutu başlıkları */
+.admin-page .card h3 {
+  color: var(--text);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.admin-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.admin-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* İkinci buton (beyaz olanlar) */
+.admin-page .btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* İkinci butonun üstüne gelince */
+.admin-page .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+/* Kırmızı buton (silme onayı) */
+.admin-page .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Sekme çubuğu */
+.admin-page .period-tabs {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Sekme butonları */
+.admin-page .tab-btn {
+  color: var(--text);
+}
+
+/* Seçili sekme */
+.admin-page .tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Tablonun başlık satırı */
+.admin-page .data-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* Tablo satır çizgileri */
+.admin-page .data-table td {
+  border-bottom-color: var(--border);
+}
+
+/* Satırın üstüne gelince */
+.admin-page .data-table tbody tr:hover {
+  background: var(--surface-alt);
+}
+
+/* Yazı ve seçim kutuları */
+.admin-page input,
+.admin-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.admin-page input:focus,
+.admin-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.admin-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.admin-page .has-error input,
+.admin-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.admin-page .form-group label {
+  color: var(--text);
+}
+
+/* Etiket (yeşil) */
+.admin-page .pill-success {
+  background: #e3f4ea;
+  color: #157a4a;
+}
+
+/* Etiket (kırmızı) */
+.admin-page .pill-danger {
+  background: #fdecea;
+  color: #c43d2b;
+}
+
+/* Etiket (turuncu) */
+.admin-page .pill-warning {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Etiket (gri) */
+.admin-page .pill-neutral {
+  background: #eeece4;
+  color: #55605b;
+}

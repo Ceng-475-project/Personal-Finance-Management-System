@@ -148,7 +148,7 @@ const TransactionsPage = () => {
   if (selectedMonth === 'all') periodName = 'All time';
 
   return (
-    <div className="stack">
+    <div className="stack transactions-page">
       <div className="page-header">
         <div>
           <h2>Transactions</h2>

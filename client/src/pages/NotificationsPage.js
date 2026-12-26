@@ -77,7 +77,7 @@ const NotificationsPage = (props) => {
   const visibleList = filter === 'unread' ? unreadList : notifications;
 
   return (
-    <div className="stack">
+    <div className="stack notifications-page">
       <div className="page-header">
         <div>
           <h2>Notifications</h2>

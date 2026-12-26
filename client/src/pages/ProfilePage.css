@@ -1,5 +1,112 @@
-/* Profile sayfası */
-/* Profil sayfasındaki avatar satırı */
+/*
+ * Profile sayfası.
+ * Buradaki kurallar .profile-page ile başladığı için YALNIZCA bu sayfayı değiştirir.
+ */
+
+/* Avatar ve ad-soyad satırı */
 .profile-head {
   margin-bottom: 1rem;
+}
+
+/* ===== Renkler: .profile-page ile başlayan kurallar YALNIZCA bu sayfayı değiştirir ===== */
+
+/* Sayfa başlığı */
+.profile-page h2 {
+  color: var(--text);
+}
+
+/* Gri açıklama yazıları */
+.profile-page .text-muted {
+  color: var(--muted);
+}
+
+/* Beyaz kutular */
+.profile-page .card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* Kutu başlıkları */
+.profile-page .card h3 {
+  color: var(--text);
+}
+
+/* Yuvarlak içindeki baş harfler */
+.profile-page .avatar {
+  background: var(--primary);
+  color: var(--lime);
+}
+
+/* Rol etiketi (user) */
+.profile-page .role-badge {
+  background: #eef0ea;
+  color: var(--primary);
+}
+
+/* Rol etiketi (admin) */
+.profile-page .role-badge.role-admin {
+  background: #e4f5b4;
+}
+
+/* Rol etiketi (moderator) */
+.profile-page .role-badge.role-moderator {
+  background: #fdf0d6;
+  color: #9a620c;
+}
+
+/* Yazı ve seçim kutuları */
+.profile-page input,
+.profile-page select {
+  background: var(--surface-alt);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Tıklanan kutu */
+.profile-page input:focus,
+.profile-page select:focus {
+  border-color: var(--primary);
+}
+
+/* Kapalı (değiştirilemeyen) kutu */
+.profile-page input:disabled {
+  background: #efede6;
+  color: var(--muted);
+}
+
+/* Hatalı kutu */
+.profile-page .has-error input,
+.profile-page .has-error select {
+  border-color: var(--danger);
+}
+
+/* Kutu üstündeki yazılar */
+.profile-page .form-group label {
+  color: var(--text);
+}
+
+/* Ana buton (ekle / kaydet; penceredekiler de) */
+.profile-page .btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Ana butonun üstüne gelince */
+.profile-page .btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* Şifre gücü: boş çubuk */
+.profile-page .strength span {
+  background: var(--border);
+}
+
+/* Şifre gücü: dolu çubuk */
+.profile-page .strength span.on {
+  background: var(--success);
+}
+
+/* Şifre gücü: zayıf */
+.profile-page .strength span.weak {
+  background: var(--warning);
 }

@@ -60,7 +60,7 @@ const ReportsPage = () => {
   const totals = monthlyReport.totals;
 
   return (
-    <div className="stack">
+    <div className="stack reports-page">
       <div className="page-header">
         <div>
           <h2>Financial Reports</h2>
