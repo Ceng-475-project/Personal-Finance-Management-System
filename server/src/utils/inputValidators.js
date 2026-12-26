@@ -31,6 +31,13 @@ export function validateName(name) {
   return null;
 }
 
+/** True only for a real calendar date written as 'YYYY-MM-DD' (rejects e.g. 2026-02-30). */
+export function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 /**
  * Creates an Error carrying an HTTP status code.
  * Thrown errors are converted to JSON by the central error handler.

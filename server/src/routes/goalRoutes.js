@@ -10,13 +10,12 @@
 import { Router } from 'express';
 import db, { transaction } from '../db/database.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
-import { httpError } from '../utils/inputValidators.js';
+import { httpError, isValidDate } from '../utils/inputValidators.js';
 import { round2 } from '../utils/routeHelpers.js';
 
 const router = Router();
 router.use(requireAuth);
 
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const MILESTONES = [25, 50, 75, 100];
 const today = () => new Date().toLocaleDateString('en-CA');
 
@@ -35,7 +34,7 @@ function readGoal(body = {}) {
     throw httpError(400, 'Goal title must be 2-60 characters long');
   }
   if (!(target > 0)) throw httpError(400, 'Target amount must be greater than 0');
-  if (deadline && !DATE_REGEX.test(deadline)) throw httpError(400, 'Deadline must be in YYYY-MM-DD format');
+  if (deadline && !isValidDate(deadline)) throw httpError(400, 'Deadline must be in YYYY-MM-DD format');
 
   return {
     title: title.trim(),
@@ -98,7 +97,7 @@ router.post('/:id/contributions', (req, res) => {
   const date = req.body?.date || today();
 
   if (!(amount > 0)) throw httpError(400, 'Contribution amount must be greater than 0');
-  if (!DATE_REGEX.test(date)) throw httpError(400, 'Date must be in YYYY-MM-DD format');
+  if (!isValidDate(date)) throw httpError(400, 'Date must be in YYYY-MM-DD format');
 
   const result = transaction(() => {
     const beforePct = (existing.current_amount / existing.target_amount) * 100;

@@ -9,7 +9,7 @@
 import { Router } from 'express';
 import db from '../db/database.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
-import { httpError } from '../utils/inputValidators.js';
+import { httpError, isValidDate } from '../utils/inputValidators.js';
 import { round2 } from '../utils/routeHelpers.js';
 import { checkBudgetAlerts } from '../utils/budgetUtils.js';
 
@@ -36,7 +36,7 @@ function readTransaction(body = {}, userId) {
 
   if (!['income', 'expense'].includes(type)) throw httpError(400, 'Type must be "income" or "expense"');
   if (!(amount > 0)) throw httpError(400, 'Amount must be greater than 0');
-  if (!DATE_REGEX.test(date)) throw httpError(400, 'Date must be in YYYY-MM-DD format');
+  if (!isValidDate(date)) throw httpError(400, 'Date must be in YYYY-MM-DD format');
 
   const category = db
     .prepare('SELECT type FROM categories WHERE id = ? AND (user_id IS NULL OR user_id = ?)')

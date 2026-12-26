@@ -90,6 +90,9 @@ income, expenses, budgets, financial goals and upcoming bills.
 | `components/ProgressBar.jsx` | Reusable color-coded progress bar (green / yellow / red) |
 | `components/Modal.jsx`, `ConfirmModal.jsx` | Generic dialog and the "Are you sure?" dialog |
 | `components/Button.jsx`, `FormInput.jsx`, `StatCard.jsx`, `ToastContainer.jsx` | Small reusable UI pieces |
+| `components/AuthPreviewCard.jsx`, `PasswordStrength.jsx` | Sample card on the sign-in screen and password strength meter |
+| `components/BalanceCard.jsx`, `MiniBars.jsx`, `BudgetAlertBanner.jsx` | Dashboard balance card, small bar charts and budget warning |
+| `components/CategoryBadge.jsx`, `Icon.jsx`, `Money.jsx` | Category icon box, SVG icons and money display |
 | `utils/formatters.js` | Currency, date and initials formatting (vanilla JS) |
 | `utils/formValidation.js` | Form checks in the browser (vanilla JS) |
 | `utils/goalCalculator.js` | Monthly saving needed to reach a goal by its deadline (vanilla JS) |
@@ -150,6 +153,9 @@ Then open http://localhost:5173 in your browser.
 ```bash
 npm run seed
 ```
+
+- To view or edit the data by hand, open `server/data/finance.db` with **DB Browser for SQLite**
+  (stop the server first, and press *Write Changes* after editing).
 
 Schema: [`server/src/db/schema.sql`](server/src/db/schema.sql) –
 `users`, `categories`, `transactions`, `budgets`, `goals`, `goal_contributions`,
@@ -218,4 +224,3 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automati
 6. **Notifications & Profile:** Review/mark notifications read, then update currency/name on **Profile**.
 7. **Roles (`moderator` vs `admin`):** Sign in as `moderator@fintrack.com` (sees Overview, Users, Activity Log; cannot change roles or settings), then `admin@fintrack.com` (full access including Settings and role management).
 
-> This README will be extended as the project grows (features, demo accounts, screenshots).

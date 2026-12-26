@@ -11,7 +11,7 @@
 import { Router } from 'express';
 import db, { transaction } from '../db/database.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
-import { httpError } from '../utils/inputValidators.js';
+import { httpError, isValidDate } from '../utils/inputValidators.js';
 import { getSetting, round2 } from '../utils/routeHelpers.js';
 import { checkBudgetAlerts } from '../utils/budgetUtils.js';
 import { syncDueBillNotifications } from './notificationRoutes.js';
@@ -19,7 +19,6 @@ import { syncDueBillNotifications } from './notificationRoutes.js';
 const router = Router();
 router.use(requireAuth);
 
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const RECURRENCES = ['none', 'monthly', 'yearly'];
 const today = () => new Date().toLocaleDateString('en-CA');
 
@@ -46,7 +45,7 @@ function readBill(body = {}, userId) {
     throw httpError(400, 'Bill title must be 2-60 characters long');
   }
   if (!(amount > 0)) throw httpError(400, 'Bill amount must be greater than 0');
-  if (!DATE_REGEX.test(due_date)) throw httpError(400, 'Due date must be in YYYY-MM-DD format');
+  if (!isValidDate(due_date)) throw httpError(400, 'Due date must be in YYYY-MM-DD format');
   if (!RECURRENCES.includes(recurrence)) throw httpError(400, 'Recurrence must be "none", "monthly" or "yearly"');
 
   let catId = null;
