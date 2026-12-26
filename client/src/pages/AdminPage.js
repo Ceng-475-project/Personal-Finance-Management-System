@@ -13,7 +13,7 @@ import ConfirmModal from '../components/UI/ConfirmModal';
 import AdminSettingsForm from '../components/Admin/AdminSettingsForm';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, formatDateTime } from '../utils/formatters';
 import './AdminPage.css';
 import './ModeratorPage.css';
 
@@ -241,7 +241,7 @@ const AdminPage = () => {
               <tbody>
                 {logs.map((log) => (
                   <tr key={log.id}>
-                    <td className="nowrap"><small className="text-muted">{log.created_at}</small></td>
+                    <td className="nowrap"><small className="text-muted">{formatDateTime(log.created_at)}</small></td>
                     <td>{log.user_email || 'system'}</td>
                     <td><span className="pill pill-neutral">{log.action}</span></td>
                     <td>{log.details || '—'}</td>

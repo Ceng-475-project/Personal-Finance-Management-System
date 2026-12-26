@@ -18,6 +18,15 @@ export function formatDate(iso) {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+/**
+ * Veritabanı saati UTC olarak tutar ('2026-12-26 18:04:21').
+ * Sonuna Z eklenince tarayıcı onu yerel saate çevirir.
+ */
+export function formatDateTime(value) {
+  if (!value) return '';
+  return new Date(`${value.replace(' ', 'T')}Z`).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 /** Days until the given 'YYYY-MM-DD' date (negative = overdue). */
 export function daysUntil(iso) {
   const [y, m, d] = iso.split('-').map(Number);

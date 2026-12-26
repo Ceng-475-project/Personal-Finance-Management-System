@@ -13,6 +13,7 @@ import api from '../api/apiClient';
 import Button from '../components/UI/Button';
 import Icon from '../components/UI/Icon';
 import { useToast } from '../context/ToastContext';
+import { formatDateTime } from '../utils/formatters';
 import './NotificationsPage.css';
 
 // Bildirim türüne göre ikon ve renk
@@ -108,7 +109,7 @@ const NotificationsPage = (props) => {
                   <span className={`cat-badge ${style.className}`}><Icon name={style.icon} /></span>
                   <div className="item-info">
                     <strong>{item.message}</strong>
-                    <small className="text-muted">{item.type} · {item.created_at}</small>
+                    <small className="text-muted">{item.type} · {formatDateTime(item.created_at)}</small>
                   </div>
                   <div className="nowrap">
                     {!item.is_read && (
